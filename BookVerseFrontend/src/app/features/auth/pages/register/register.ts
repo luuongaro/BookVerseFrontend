@@ -20,6 +20,8 @@ export class Register {
   isSubmitting = false;
   errorMessage = '';
   showRecoveryLink = false;
+  showTermsModal = false;
+  acceptedTerms = false;
 
   registerForm = this.formBuilder.nonNullable.group({
     username: [
@@ -54,11 +56,24 @@ export class Register {
       return;
     }
 
-    this.isSubmitting = true;
     this.errorMessage = '';
     this.showRecoveryLink = false;
+    this.acceptedTerms = false;
+    this.showTermsModal = true;
+  }
 
-    this.authService.register(this.registerForm.getRawValue()).subscribe({
+  acceptTermsAndRegister(): void {
+    if (!this.acceptedTerms || this.isSubmitting) {
+      return;
+    }
+
+    this.showTermsModal = false;
+    this.isSubmitting = true;
+
+    this.authService.register({
+      ...this.registerForm.getRawValue(),
+      adultConfirmed: true,
+    }).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.cdr.markForCheck();

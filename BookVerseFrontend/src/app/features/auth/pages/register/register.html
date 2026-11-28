@@ -185,6 +185,75 @@
           <a routerLink="/forgot-password">Recuperar cuenta</a>
         </span>
       </form>
+
+      @if (showTermsModal) {
+        <div class="terms-modal-backdrop">
+          <section
+            class="terms-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="terms-modal-title"
+            aria-describedby="terms-modal-description"
+          >
+            <h2 id="terms-modal-title">Información importante sobre BookVerse</h2>
+
+            <div id="terms-modal-description" class="terms-modal-content">
+              <h3>Edad mínima</h3>
+              <p>
+                Para crear una cuenta en BookVerse, la persona usuaria debe tener
+                <strong>18 años o más</strong>.
+              </p>
+
+              <h3>Uso de datos</h3>
+              <p>
+                BookVerse utiliza los datos de la cuenta y la actividad realizada en
+                la plataforma —como historias, lecturas, reseñas y comentarios— para
+                prestar y moderar sus servicios.
+              </p>
+
+              <h3>Derechos sobre las obras</h3>
+              <p>
+                La persona autora conserva los derechos de propiedad intelectual sobre
+                sus obras. Al cargar contenido, concede a BookVerse una licencia no
+                exclusiva, gratuita y limitada para almacenarlo y mostrarlo dentro de
+                la plataforma, con el fin de prestar el servicio y permitir que otras
+                personas accedan a las publicaciones según las opciones disponibles.
+              </p>
+            </div>
+
+            <label class="terms-modal-confirmation" for="adult-confirmation">
+              <input
+                id="adult-confirmation"
+                type="checkbox"
+                [checked]="acceptedTerms"
+                (change)="acceptedTerms = $any($event.target).checked"
+              />
+              <span>
+                Leí y acepto esta información. Declaro que tengo 18 años o más.
+              </span>
+            </label>
+
+            <div class="terms-modal-actions">
+              <button
+                type="button"
+                class="button secondary"
+                (click)="showTermsModal = false; acceptedTerms = false"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                class="button primary"
+                [disabled]="!acceptedTerms || isSubmitting"
+                (click)="acceptTermsAndRegister()"
+              >
+                Aceptar
+              </button>
+            </div>
+          </section>
+        </div>
+      }
     </div>
 
     <span class="auth-bottom">
