@@ -456,3 +456,132 @@
     padding-bottom: 0;
   }
 }
+
+.terms-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  overflow-y: auto;
+  background: rgb(31 25 45 / 58%);
+}
+
+.terms-modal {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 40px);
+  padding: 30px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 24px 70px rgb(25 18 39 / 28%);
+}
+
+.auth-form .terms-modal h2 {
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.terms-modal-content h3 {
+  margin: 19px 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.terms-modal-content h3:first-child {
+  margin-top: 0;
+}
+
+.terms-modal-content p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.terms-modal-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 24px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f4f0fa;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.auth-form .terms-modal-confirmation input {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--lavender);
+  cursor: pointer;
+}
+
+.terms-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.auth-form .terms-modal-actions .button {
+  width: auto;
+  min-width: 120px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.auth-form .terms-modal-actions .button.secondary {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--violet);
+}
+
+.auth-form .terms-modal-actions .button.secondary:hover {
+  background: #f4f0fa;
+}
+
+.auth-form .terms-modal-actions .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 520px) {
+  .terms-modal-backdrop {
+    padding: 12px;
+  }
+
+  .terms-modal {
+    max-height: calc(100vh - 24px);
+    padding: 23px 19px;
+    border-radius: 13px;
+  }
+
+  .auth-form .terms-modal h2 {
+    font-size: 28px;
+  }
+
+  .terms-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .auth-form .terms-modal-actions .button {
+    width: 100%;
+  }
+}
