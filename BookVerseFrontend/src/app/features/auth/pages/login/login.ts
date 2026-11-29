@@ -80,7 +80,7 @@ export class Login {
       },
       error: () => {
         this.signingIn.set(false);
-        alert('No se pudo iniciar sesión. Revisá el email y la contraseña.');
+        alert('No se pudo iniciar sesión. Revisá el correo electrónico y la contraseña.');
       },
     });
   }

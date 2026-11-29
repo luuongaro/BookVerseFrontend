@@ -1,8 +1,8 @@
 export const PROFILE_COVERS = [
   {
     src: '/assets/profile-writer.png',
-    name: 'La narradora',
-    alt: 'Una escritora rodeada de páginas luminosas en una biblioteca mágica',
+    name: 'El narrador',
+    alt: 'Un escritor rodeado de páginas luminosas en una biblioteca mágica',
     objectPosition: 'center 50%',
   },
   {
