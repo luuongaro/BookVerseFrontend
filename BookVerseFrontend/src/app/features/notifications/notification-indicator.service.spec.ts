@@ -13,6 +13,7 @@ describe('Notification indicator', () => {
     const service = TestBed.inject(NotificationIndicatorService);
     const http = TestBed.inject(HttpTestingController);
     service.refresh('user').subscribe();
+    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
     http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{ id: 'friend' }]);
     http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
     http.expectOne(req => req.url.endsWith('/reading-groups/group/membership-requests/pending')).flush([{ id: 'group-request' }]);
@@ -31,8 +32,24 @@ describe('Notification indicator', () => {
     const http = TestBed.inject(HttpTestingController);
     service.refresh('user').subscribe();
     service.setFriends(0);
+    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
     http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{ id: 'old' }]);
     http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
+    expect(service.hasPending()).toBe(false);
+    http.verify();
+  });
+  it('shows the indicator for an unread chapter and clears it after reading', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+      { provide: ReadingGroupsService, useValue: { getCreatedByUser: () => of([]) } },
+    ] });
+    const service = TestBed.inject(NotificationIndicatorService);
+    const http = TestBed.inject(HttpTestingController);
+    service.refresh('user').subscribe();
+    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([{read: false}, {read: true}]);
+    http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([]);
+    http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
+    expect(service.hasPending()).toBe(true);
+    service.setChapters(0);
     expect(service.hasPending()).toBe(false);
     http.verify();
   });

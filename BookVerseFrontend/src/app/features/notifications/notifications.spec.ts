@@ -25,6 +25,7 @@ describe('Group notifications', () => {
     const fixture = TestBed.createComponent(Notifications);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
     http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{ id: 'friend-request', userId: 'other', username: 'Lu', createdAt: '2026-01-01' }]);
     http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
     http.expectOne(req => req.url.endsWith('/reading-groups/group/membership-requests/pending')).flush([
