@@ -5,11 +5,16 @@
     <h1>La biblioteca de {{ username() ? '@' + username() : 'este lector' }}</h1>
     <p>Un recorrido por las historias y los libros que forman parte de su mundo.</p>
   </header>
-  <nav class="filters" aria-label="Estados de lectura">
-    @for (tab of tabs; track tab.id) {
-      <a [routerLink]="[]" [queryParams]="{estado: tab.id}" [class.selected]="category() === tab.id" [attr.aria-current]="category() === tab.id ? 'page' : null">{{ tab.label }}</a>
-    }
-  </nav>
+  <div class="library-toolbar">
+    <div>
+      <label for="reader-library-filter">Mostrar</label>
+      <select id="reader-library-filter" #readerFilter (change)="selectCategory(readerFilter.value)">
+        @for (tab of tabs; track tab.id) {
+          <option [value]="tab.id" [selected]="category() === tab.id">{{ tab.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
   @if (loading()) { <p role="status" class="message">Preparando esta biblioteca…</p> }
   @else if (error()) { <p role="alert" class="message">No pudimos cargar esta biblioteca. Volvé a intentarlo más tarde.</p> }
   @else if (page(); as result) {
@@ -20,7 +25,7 @@
         @if (entriesFor(kind).length) {
           <section class="library-section" [attr.aria-label]="kind === 'BOOK' ? 'Libros' : 'Historias'">
             <h2>{{ kind === 'BOOK' ? 'Libros' : 'Historias' }}</h2>
-            <div class="shelf-room guest-shelf">
+            <div class="shelf-room guest-shelf" [class.guest-story-shelf]="kind === 'STORY'">
               <div class="shelf-crown" aria-hidden="true"></div>
               <section class="shelf-section">
                 <div class="shelf-heading"><h3>{{ category() === 'WANT_TO_READ' ? 'Quiero leer' : category() === 'IN_PROGRESS' ? 'En curso' : 'Finalizadas' }}</h3></div>
@@ -28,7 +33,7 @@
                   <div class="shelf-track"><div class="books-row">
                     @for (entry of entriesFor(kind); track entry.type + entry.id; let i = $index) {
                       <div class="shelf-book">
-                        <a class="book-spine" [attr.data-color]="i % 4" [style.height.px]="200 + (i % 3) * 12" [routerLink]="entry.type === 'BOOK' ? ['/books', entry.id] : ['/stories', entry.id]" [attr.aria-label]="entry.title + (entry.author ? ', por ' + entry.author : '')" [title]="entry.title"><strong>{{ entry.title }}</strong></a>
+                        <a class="book-spine" [class.story-spine]="kind === 'STORY'" [attr.data-color]="i % 4" [style.height.px]="200 + (i % 3) * 12" [routerLink]="entry.type === 'BOOK' ? ['/books', entry.id] : ['/stories', entry.id]" [attr.aria-label]="entry.title + (entry.author ? ', por ' + entry.author : '')" [title]="entry.title"><strong>{{ entry.title }}</strong></a>
                       </div>
                     }
                   </div></div>

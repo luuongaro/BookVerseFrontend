@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, ActivatedRoute, convertToParamMap } from '@angular/router';
+import { provideRouter, ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { UserService } from '../../../profile/services/user.service';
 import { ReaderLibrary } from './reader-library';
@@ -23,6 +23,12 @@ describe('Biblioteca de otra persona', () => {
     expect(fixture.nativeElement.textContent).toContain('Una historia');
     expect(fixture.nativeElement.querySelector('.book-spine').getAttribute('aria-label')).toBe('Una historia, por Lu');
     expect(fixture.nativeElement.querySelectorAll('button')).toHaveLength(0);
+    const select = fixture.nativeElement.querySelector('#reader-library-filter') as HTMLSelectElement;
+    expect(select.value).toBe('IN_PROGRESS');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    select.value = 'FINISHED';
+    select.dispatchEvent(new Event('change'));
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { estado: 'FINISHED' } }));
     http.verify();
   });
 });
