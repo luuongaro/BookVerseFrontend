@@ -47,3 +47,6 @@ button.secondary {
 .error {
   color: var(--bv-danger);
 }
+
+.notice.unread { border-color: var(--bv-primary); }
+.new-label { color: var(--bv-primary); font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem; }

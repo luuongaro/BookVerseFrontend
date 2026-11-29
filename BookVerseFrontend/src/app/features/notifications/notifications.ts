@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { API_URL } from '../../core/api/api.config';
@@ -13,6 +14,7 @@ interface MembershipRequest {
   type: 'JOIN_REQUEST' | 'INVITATION'; createdAt: string;
 }
 interface Notice extends MembershipRequest { groupName: string; userName: string; }
+interface ChapterNotice { id: string; storyId: string; chapterId: string; storyTitle: string; chapterTitle: string; createdAt: string; read: boolean; }
 interface FriendRequest { id: string; userId: string; username: string; createdAt: string; }
 
 @Component({
@@ -21,9 +23,14 @@ interface FriendRequest { id: string; userId: string; username: string; createdA
 })
 export class Notifications implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly groups = inject(ReadingGroupsService);
   private readonly users = inject(UserService);
   private readonly indicator = inject(NotificationIndicatorService);
+  readonly chapterNotices = signal<ChapterNotice[]>([]);
+  readonly chapterLoading = signal(true);
+  readonly chapterError = signal('');
+  readonly chapterBusy = signal('');
   readonly notices = signal<Notice[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
@@ -33,7 +40,30 @@ export class Notifications implements OnInit {
   readonly friendsError = signal('');
   readonly friendBusy = signal('');
 
-  ngOnInit(): void { this.load(); this.loadFriends(); }
+  ngOnInit(): void { this.load(); this.loadFriends(); this.loadChapters(); }
+
+  loadChapters(): void {
+    this.chapterLoading.set(true); this.chapterError.set('');
+    this.http.get<ChapterNotice[]>(`${API_URL}/chapter-notifications`).subscribe({
+      next: notices => { this.chapterNotices.set(notices); this.indicator.setChapters(notices.filter(n => !n.read).length); this.chapterLoading.set(false); },
+      error: () => { this.chapterError.set('No pudimos cargar las novedades de historias.'); this.chapterLoading.set(false); },
+    });
+  }
+
+  openChapter(notice: ChapterNotice): void {
+    if (this.chapterBusy()) return;
+    const navigate = () => this.router.navigate(['/stories', notice.storyId, 'chapters', notice.chapterId]);
+    if (notice.read) { void navigate(); return; }
+    this.chapterBusy.set(notice.id); this.chapterError.set('');
+    this.http.post(`${API_URL}/chapter-notifications/${notice.id}/read`, {}).subscribe({
+      next: () => {
+        this.chapterNotices.update(items => items.map(item => item.id === notice.id ? {...item, read: true} : item));
+        this.indicator.setChapters(this.chapterNotices().filter(item => !item.read).length);
+        this.chapterBusy.set(''); void navigate();
+      },
+      error: () => { this.chapterBusy.set(''); this.chapterError.set('No pudimos abrir la novedad. Intentá de nuevo.'); },
+    });
+  }
 
   loadFriends(): void {
     this.friendsLoading.set(true); this.friendsError.set('');

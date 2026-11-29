@@ -10,17 +10,24 @@ export class NotificationIndicatorService {
   private readonly groups = inject(ReadingGroupsService);
   private readonly friendCount = signal(0);
   private readonly groupCount = signal(0);
+  private readonly chapterCount = signal(0);
   private friendRevision = 0;
   private groupRevision = 0;
-  readonly hasPending = computed(() => this.friendCount() > 0 || this.groupCount() > 0);
+  private chapterRevision = 0;
+  readonly hasPending = computed(() => this.friendCount() > 0 || this.groupCount() > 0 || this.chapterCount() > 0);
 
   setFriends(count: number): void { this.friendRevision++; this.friendCount.set(count); }
   setGroups(count: number): void { this.groupRevision++; this.groupCount.set(count); }
-  reset(): void { this.setFriends(0); this.setGroups(0); }
+  setChapters(count: number): void { this.chapterRevision++; this.chapterCount.set(count); }
+  reset(): void { this.setFriends(0); this.setGroups(0); this.setChapters(0); }
 
   refresh(userId: string) {
     const friendRevision = this.friendRevision;
     const groupRevision = this.groupRevision;
+    const chapterRevision = this.chapterRevision;
+    const chapters = this.http.get<{read: boolean}[]>(`${API_URL}/chapter-notifications`).pipe(
+      map(items => items.filter(item => !item.read).length), catchError(() => of(null)),
+    );
     const friends = this.http.get<unknown[]>(`${API_URL}/friendships/requests`).pipe(
       map(items => items.length), catchError(() => of(null)),
     );
@@ -33,7 +40,8 @@ export class NotificationIndicatorService {
       )).pipe(map(items => items.reduce((total, group) => total + group.length, 0))) : of(0)),
       catchError(() => of(null)),
     );
-    return forkJoin({ friends, invitations, requests }).pipe(tap(counts => {
+    return forkJoin({ friends, invitations, requests, chapters }).pipe(tap(counts => {
+      if (counts.chapters !== null && this.chapterRevision === chapterRevision) this.setChapters(counts.chapters);
       if (counts.friends !== null && this.friendRevision === friendRevision) this.setFriends(counts.friends);
       if (counts.invitations !== null && counts.requests !== null && this.groupRevision === groupRevision) this.setGroups(counts.invitations + counts.requests);
     }));
