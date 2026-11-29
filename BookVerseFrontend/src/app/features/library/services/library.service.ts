@@ -4,6 +4,7 @@ import { Observable, catchError, forkJoin, map, of, switchMap, throwError } from
 import { API_URL, apiError } from '../../../core/api/api.config';
 import { BooksService } from '../../books/services/books.service';
 import { StoryService } from '../../stories/services/story.services';
+import { PersonalShelf } from '../models/personal-shelf.model';
 import { isPremiumStoryPlanError } from '../../stories/services/reading-status-errors';
 import {
   LibraryBook,
@@ -47,6 +48,19 @@ export class LibraryService {
   private readonly http = inject(HttpClient);
   private readonly books = inject(BooksService);
   private readonly stories = inject(StoryService);
+  getMyShelf(): Observable<PersonalShelf> {
+    if (!localStorage.getItem('userId')) return throwError(() => new LibrarySessionError());
+    return this.http.get<PersonalShelf>(`${API_URL}/reading-statuses/me/shelf`).pipe(
+      catchError((error) => error instanceof HttpErrorResponse && error.status === 404
+        ? this.getMyLibrary().pipe(map((library) => ({
+            entries: library.entries,
+            stories: library.stories ?? [],
+            unavailableCount: library.unavailableCount,
+            restrictedCount: library.restrictedCount ?? 0,
+          })))
+        : throwError(() => error)),
+    );
+  }
   getMyStatuses(): Observable<ReadingStatus[]> {
     const userId = localStorage.getItem('userId');
     if (!userId) return throwError(() => new LibrarySessionError());
@@ -166,7 +180,9 @@ export class LibraryService {
         : null;
 
     const percentageUpdate =
-      typeof progressUpdate === 'number'
+      progressUpdate === null
+        ? null
+        : typeof progressUpdate === 'number'
         ? progressUpdate
         : typeof progressUpdate === 'object' &&
             progressUpdate !== null &&
@@ -301,7 +317,9 @@ export class LibraryService {
     }
 
     const percentage =
-      typeof progressUpdate === 'number'
+      progressUpdate === null
+        ? null
+        : typeof progressUpdate === 'number'
         ? progressUpdate
         : typeof progressUpdate === 'object' &&
             progressUpdate !== null &&

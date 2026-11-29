@@ -76,7 +76,7 @@ describe('Personal bookshelf screen', () => {
           provide: ActivatedRoute,
           useValue: { queryParamMap: of(convertToParamMap(savedId ? { saved: savedId } : {})) },
         },
-        { provide: LibraryService, useValue: { getMyLibrary: getMyBooks, updateStatus } },
+        { provide: LibraryService, useValue: { getMyShelf: getMyBooks, updateStatus } },
       ],
     });
     const fixture = TestBed.createComponent(MyLibrary);
@@ -90,6 +90,27 @@ describe('Personal bookshelf screen', () => {
     await fixture.whenStable();
     return { fixture, getMyBooks, updateStatus };
   }
+  it('keeps progress, filtering and ordering with the compact shelf response', async () => {
+    const fullBook = savedEntry();
+    fullBook.reading = { ...fullBook.reading, status: 'IN_PROGRESS', progressType: 'PERCENTAGE', progressValue: 42 };
+    const fullStory = savedStory(1, 'RE_READING');
+    fullStory.reading = { ...fullStory.reading, progressType: 'CHAPTER', progressValue: 2 };
+    const compact = {
+      entries: [{ book: { idExternal: fullBook.book.idExternal, title: fullBook.book.title, authors: fullBook.book.authors }, reading: fullBook.reading }],
+      stories: [{ story: { idExternal: fullStory.story.idExternal, title: fullStory.story.title, publishedChaptersCount: 4 }, reading: fullStory.reading }],
+      unavailableCount: 0, restrictedCount: 0,
+    };
+    const { fixture } = await setup(compact as unknown as LibraryResult);
+    const component = fixture.componentInstance;
+    component.setFilter('ONGOING');
+    component.setShelfOrder('custom');
+    fixture.detectChanges();
+    expect(component.bookShelves()[0].entries[0].book.title).toBe('Mi libro');
+    expect(component.storyShelves()[0].entries[0].story.title).toBe('Historia 1');
+    expect(component.readingPercentage(component.entries()[0].reading)).toBe(42);
+    expect(component.storyProgressText(component.stories()[0])).toBe('Capítulo 2 de 4');
+    expect(fixture.nativeElement.querySelector('.book-spine').getAttribute('aria-label')).toContain('Autora');
+  });
   it('shows both reading and rereading in the profile activity filter', async () => {
     const stories = [savedStory(1, 'IN_PROGRESS'), savedStory(2, 'RE_READING'), savedStory(3, 'FINISHED')];
     const { fixture } = await setup({ entries: [], stories, unavailableCount: 0 });
@@ -469,7 +490,7 @@ describe('Personal bookshelf screen', () => {
     updateStatus.mockReturnValue(pending);
     component.saveStatus();
     component.saveStatus();
-    expect(updateStatus).toHaveBeenCalledExactlyOnceWith(entry.reading, 'IN_PROGRESS', 45);
+    expect(updateStatus).toHaveBeenCalledExactlyOnceWith(entry.reading, 'IN_PROGRESS', { type: 'PERCENTAGE', value: 45 });
     expect(component.entries()[0].reading.progressValue).toBe(20);
     pending.next({ ...entry.reading, progressValue: 45 });
     pending.complete();
@@ -495,7 +516,7 @@ describe('Personal bookshelf screen', () => {
       fixture.detectChanges();
       component.saveStatus();
       expect(updateStatus).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('#percentage-error').textContent).toContain(
+      expect(fixture.nativeElement.querySelector('dialog .validation').textContent).toContain(
         'entre 0 y 100',
       );
       expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
@@ -531,7 +552,7 @@ describe('Personal bookshelf screen', () => {
       );
       component.saveStatus();
       fixture.detectChanges();
-      expect(updateStatus).toHaveBeenCalledWith(entry.reading, 'IN_PROGRESS', null);
+      expect(updateStatus).toHaveBeenCalledWith(entry.reading, 'IN_PROGRESS', { type: 'PERCENTAGE', value: null });
       expect(fixture.nativeElement.querySelector('.spine-progress')).toBeNull();
       expect(component.entries()[0].reading.progressValue).toBeNull();
     },
@@ -581,7 +602,7 @@ describe('Personal bookshelf screen', () => {
   });
   it('preserves chapter progress when only the status is edited', async () => {
     const entry = savedEntry();
-    entry.reading = { ...entry.reading, progressType: 'CHAPTER', progressValue: 7 };
+    entry.reading = { ...entry.reading, progressType: 'CHAPTER', progressValue: 7, progressTotal: 10 };
     const { fixture, updateStatus } = await setup({ entries: [entry], unavailableCount: 0 });
     const component = fixture.componentInstance;
     component.editStatus(entry);

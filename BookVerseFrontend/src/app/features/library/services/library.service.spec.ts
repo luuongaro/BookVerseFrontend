@@ -38,6 +38,30 @@ describe('Personal library API', () => {
     http.verify();
     localStorage.clear();
   });
+  it('loads shelf summaries with one authenticated request and preserves progress', () => {
+    const shelf = { entries: [{ book: { idExternal: 'saved-book', title: 'Libro', authors: ['Autora'] }, reading: status }], stories: [], unavailableCount: 0, restrictedCount: 0 };
+    let result: unknown;
+    service.getMyShelf().subscribe(value => result = value);
+    const req = http.expectOne('http://localhost:8080/api/reading-statuses/me/shelf');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer session-token');
+    req.flush(shelf);
+    expect(result).toEqual(shelf);
+    http.expectNone(req => req.url.includes('/api/books/') || req.url.includes('/api/stories/'));
+  });
+  it('uses the existing library when the new backend route is not deployed yet', () => {
+    let result: unknown;
+    service.getMyShelf().subscribe(value => result = value);
+    http.expectOne('http://localhost:8080/api/reading-statuses/me/shelf').flush({}, { status: 404, statusText: 'Not Found' });
+    http.expectOne('http://localhost:8080/api/reading-statuses/user/' + userId).flush([]);
+    expect(result).toEqual({ entries: [], stories: [], unavailableCount: 0, restrictedCount: 0 });
+  });
+  it('does not mask server errors from the shelf endpoint', () => {
+    let failure: HttpErrorResponse | undefined;
+    service.getMyShelf().subscribe({ error: error => failure = error });
+    http.expectOne('http://localhost:8080/api/reading-statuses/me/shelf').flush({}, { status: 500, statusText: 'Error' });
+    expect(failure?.status).toBe(500);
+    http.expectNone(() => true);
+  });
   it('requests only the current user statuses and does not use the global catalog', () => {
     let result: LibraryResult | undefined;
     service.getMyBooks().subscribe((value) => (result = value));
