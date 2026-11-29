@@ -37,6 +37,14 @@ export class TokenService {
     return this.getValidClaims() !== null;
   }
 
+  getExpirationTimestamp(): number | null {
+    const expirationSeconds = this.getValidClaims()?.exp;
+
+    return typeof expirationSeconds === 'number'
+      ? expirationSeconds * 1000
+      : null;
+  }
+
   hasAnyRole(...expectedRoles: string[]): boolean {
     const roles = this.getRoles();
     return roles !== null && expectedRoles.some((role) => roles.includes(role));
