@@ -951,3 +951,7 @@
 .page-footer {
   border-color: var(--bv-border);
 }
+
+a.reading-card { display: block; color: inherit; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+a.reading-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #33244b1a; }
+a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; }

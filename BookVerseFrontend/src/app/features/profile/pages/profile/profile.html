@@ -798,7 +798,7 @@
           </div>
 
           <div class="reading-cards" aria-label="Estados de lectura">
-            <article class="reading-card want-card">
+            <a class="reading-card want-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'WANT_TO_READ' } : { estado: 'WANT_TO_READ' }">
               <span class="metric-overline">EN TU ESTANTERÍA</span>
               <strong class="metric-value">
                 {{ readingCounts().wantToRead }}
@@ -811,27 +811,27 @@
                     : 'Libros e historias pendientes.'
                 }}
               </p>
-            </article>
+            </a>
 
-            <article class="reading-card progress-card">
+            <a class="reading-card progress-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'ONGOING' } : { estado: 'IN_PROGRESS' }">
               <span class="metric-overline">AHORA</span>
               <strong class="metric-value">
                 {{ readingCounts().inProgress }}
               </strong>
               <h3>En curso</h3>
               <p>{{ isOwnProfile() ? 'Lecturas que estás disfrutando.' : 'Lecturas en curso.' }}</p>
-            </article>
+            </a>
 
-            <article class="reading-card finished-card">
+            <a class="reading-card finished-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'FINISHED' } : { estado: 'FINISHED' }">
               <span class="metric-overline">RECORRIDO</span>
               <strong class="metric-value">
                 {{ readingCounts().finished }}
               </strong>
               <h3>Finalizadas</h3>
               <p>
-                {{ isOwnProfile() ? 'Historias que ya completaste.' : 'Lecturas completadas.' }}
+                {{ isOwnProfile() ? 'Lecturas que ya completaste.' : 'Lecturas completadas.' }}
               </p>
-            </article>
+            </a>
           </div>
 
           <div class="extra-heading">
