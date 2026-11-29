@@ -42,14 +42,14 @@ export class ReaderLibrary {
       switchMap(({ id, category, page }) => {
         this.id.set(id); this.category.set(category); this.loading.set(true); this.error.set(false); this.page.set(null);
         return forkJoin({
-          profile: this.users.getProfile(id),
+          profile: this.users.getProfile(id).pipe(catchError(() => of(null))),
           library: this.http.get<PageResponse<Entry>>(`${API_URL}/users/profiles/${encodeURIComponent(id)}/library`, { params: { category, page } }),
         }).pipe(catchError(() => of(null)));
       }), takeUntilDestroyed(this.destroyRef),
     ).subscribe(result => {
       this.loading.set(false);
       if (!result) { this.error.set(true); return; }
-      this.username.set(result.profile.username); this.page.set(result.library);
+      this.username.set(result.profile?.username ?? ''); this.page.set(result.library);
     });
   }
 }

@@ -2,7 +2,7 @@
   <a class="back" [routerLink]="['/users', id()]">← Volver al perfil</a>
   <header>
     <p class="eyebrow">UN RINCÓN PARA COMPARTIR LECTURAS</p>
-    <h1>La biblioteca de {{ username() || 'este lector' }}</h1>
+    <h1>La biblioteca de {{ username() ? '@' + username() : 'este lector' }}</h1>
     <p>Un recorrido por las historias y los libros que forman parte de su mundo.</p>
   </header>
   <nav class="filters" aria-label="Estados de lectura">

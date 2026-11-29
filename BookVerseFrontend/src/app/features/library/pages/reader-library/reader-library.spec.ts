@@ -19,7 +19,7 @@ describe('Biblioteca de otra persona', () => {
     http.expectOne(req => req.url.endsWith('/users/profiles/reader/library') && req.params.get('category') === 'IN_PROGRESS')
       .flush({ content: [{ id: 'story', title: 'Una historia', type: 'STORY', author: 'Lu', status: 'RE_READING' }], totalElements: 1, totalPages: 1, number: 0, first: true, last: true });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Yan');
+    expect(fixture.nativeElement.textContent).toContain('La biblioteca de @Yan');
     expect(fixture.nativeElement.textContent).toContain('Una historia');
     expect(fixture.nativeElement.querySelector('.book-spine').getAttribute('aria-label')).toBe('Una historia, por Lu');
     expect(fixture.nativeElement.querySelectorAll('button')).toHaveLength(0);
