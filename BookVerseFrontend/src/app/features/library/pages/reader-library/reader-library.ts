@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, forkJoin, map, of, switchMap } from 'rxjs';
 import { API_URL } from '../../../../core/api/api.config';
 import { UserService } from '../../../profile/services/user.service';
@@ -17,6 +17,7 @@ export class ReaderLibrary {
   private readonly http = inject(HttpClient);
   private readonly users = inject(UserService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly id = signal('');
   readonly username = signal('');
@@ -31,6 +32,10 @@ export class ReaderLibrary {
     { id: 'IN_PROGRESS', label: 'En curso' },
     { id: 'FINISHED', label: 'Finalizadas' },
   ];
+  selectCategory(value: string): void {
+    if (!this.tabs.some(tab => tab.id === value)) return;
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { estado: value } });
+  }
   constructor() {
     combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
       map(([params, query]) => {
