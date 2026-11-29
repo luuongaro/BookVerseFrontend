@@ -18,11 +18,10 @@ import { ReadingStateBadge } from '../../components/reading-state-badge/reading-
 import { ReadingStateSelect } from '../../components/reading-state-select/reading-state-select';
 import { LibraryService, libraryError } from '../../services/library.service';
 import {
-  LibraryBook,
-  LibraryStory,
   ReadingState,
   ReadingStatus,
 } from '../../models/library-book.model';
+import { ShelfBook as LibraryBook, ShelfStory as LibraryStory } from '../../models/personal-shelf.model';
 import { PremiumUpgradeDialog } from '../../../subscriptions/components/premium-upgrade-dialog/premium-upgrade-dialog';
 import { isFreeStoryLimitError } from '../../../stories/services/reading-status-errors';
 type ShelfOrder = 'original' | 'title' | 'progress' | 'custom';
@@ -628,7 +627,7 @@ export class MyLibrary implements OnInit {
     this.loading.set(true);
     this.error.set('');
     this.service
-      .getMyLibrary()
+      .getMyShelf()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

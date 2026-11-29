@@ -40,6 +40,7 @@ describe('AuthService', () => {
         username: 'reader',
         email: 'reader@example.com',
         password: 'example-password',
+        adultConfirmed: true,
       })
       .subscribe();
     const request = http.expectOne(`${API_URL}/auth/register`);
