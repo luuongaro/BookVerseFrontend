@@ -1,10 +1,10 @@
 export const PROFILE_AVATARS = [
-  { src: '/assets/avatars/magic.png', name: 'Magia' },
-  { src: '/assets/avatars/fantasy.png', name: 'Fantasía' },
-  { src: '/assets/avatars/romance.png', name: 'Romance' },
-  { src: '/assets/avatars/adventure.png', name: 'Aventura' },
-  { src: '/assets/avatars/reader.png', name: 'Lectura' },
-  { src: '/assets/avatars/mystery.png', name: 'Misterio' },
+  { src: '/assets/avatars/magic.webp', name: 'Magia' },
+  { src: '/assets/avatars/fantasy.webp', name: 'Fantasía' },
+  { src: '/assets/avatars/romance.webp', name: 'Romance' },
+  { src: '/assets/avatars/adventure.webp', name: 'Aventura' },
+  { src: '/assets/avatars/reader.webp', name: 'Lectura' },
+  { src: '/assets/avatars/mystery.webp', name: 'Misterio' },
 ] as const;
 
 export function profileAvatar(index: unknown) {

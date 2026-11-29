@@ -18,7 +18,7 @@ describe('Friends list', () => {
     TestBed.inject(HttpTestingController).expectOne(req => req.url.endsWith('/friendships/me')).flush([{ id: 'friendship', userId: 'reader', username: 'Luna' }]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Luna');
-    expect(fixture.nativeElement.querySelector('app-user-avatar img')?.getAttribute('src')).toContain('/avatars/romance.png');
+    expect(fixture.nativeElement.querySelector('app-user-avatar img')?.getAttribute('src')).toContain('/avatars/romance.webp');
     expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/users/reader');
     TestBed.inject(HttpTestingController).verify();
   });

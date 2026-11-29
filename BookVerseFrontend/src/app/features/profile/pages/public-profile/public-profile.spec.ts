@@ -81,7 +81,7 @@ describe('Visiting user profiles', () => {
     expect(component.selectedCoverIndex).toBe(1);
     expect(
       harness.routeNativeElement!.querySelector('.profile-avatar img')?.getAttribute('src'),
-    ).toContain('/avatars/romance.png');
+    ).toContain('/avatars/romance.webp');
     expect(harness.routeNativeElement!.querySelector('.cover-button')).toBeNull();
     expect(harness.routeNativeElement!.querySelector('.avatar-edit')).toBeNull();
   });
