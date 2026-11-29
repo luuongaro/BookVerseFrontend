@@ -22,7 +22,7 @@
     </div>
   } @else {
     <div class="library-toolbar">
-      <p>{{ libraryBooks().length }} libros · {{ libraryStories().length }} historias</p>
+      <p>{{ libraryBooks().length }} {{ libraryBooks().length === 1 ? 'libro' : 'libros' }} · {{ libraryStories().length }} {{ libraryStories().length === 1 ? 'historia' : 'historias' }}</p>
       <div>
         <label for="reading-filter">Mostrar</label
         ><select
