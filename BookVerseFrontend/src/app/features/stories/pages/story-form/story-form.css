@@ -1,11 +1,11 @@
 :host {
   display: block;
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #797486;
-  --paper: #fbf9fd;
-  --line: #e8e2ef;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --paper: var(--bv-page);
+  --line: var(--bv-border);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -1012,4 +1012,98 @@
   white-space: pre;
   font-size: 8px;
   line-height: 5px;
+}
+
+.story-genre-field {
+  color: var(--bv-primary-hover);
+}
+
+.story-genre-field input,
+.story-editor .access-select,
+.story-editor .format-toolbar .format-button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.story-genre-field input:focus-visible,
+.story-editor .format-toolbar .format-button:focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+.story-editor .editor-layout,
+.story-editor .manuscript,
+.story-editor .paper {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.story-editor .chapter-list,
+.story-editor .chapter-item.selected,
+.story-editor .chapter-item:hover:not(.selected),
+.story-editor .format-toolbar .format-button:hover,
+.story-editor .format-toolbar .format-button.active,
+.story-editor .format-toolbar .format-button[aria-pressed='true'] {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+}
+
+.story-editor .manuscript-title-input,
+.story-editor .manuscript-description-input,
+.story-editor .chapter-item {
+  color: var(--bv-text);
+}
+
+.story-editor .manuscript-title-input::placeholder,
+.story-editor .manuscript-description-input::placeholder {
+  color: var(--bv-text-muted);
+}
+
+.story-editor .access-select:focus {
+  border-color: var(--bv-primary);
+}
+
+.story-editor .button.primary {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.story-editor .button.primary:hover {
+  background: var(--bv-primary-hover);
+}
+
+.story-editor .button.secondary,
+.story-editor .cancel-button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.story-editor .paper-actions .danger-button,
+.dialog-actions .danger-button {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.confirm-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.confirm-dialog p,
+.story-editor .editor-bottom {
+  color: var(--bv-text-muted);
+}
+
+.copyright-notice {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
 }

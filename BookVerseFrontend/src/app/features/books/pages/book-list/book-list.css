@@ -14,15 +14,15 @@
 .catalog-pagination .page-number {
   min-width: 40px;
   padding: 8px 12px;
-  border: 1px solid #d9cfe5;
-  background: white;
-  color: #665498;
+  border: 1px solid var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary-hover);
 }
 
 .catalog-pagination .page-number.active {
-  border-color: #7465ad;
-  background: #7465ad;
-  color: white;
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
 }
 
 .catalog-actions {

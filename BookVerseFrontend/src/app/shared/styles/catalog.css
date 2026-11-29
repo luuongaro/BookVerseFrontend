@@ -1,10 +1,10 @@
 :host {
   display: block;
-  color: #302b43;
+  color: var(--bv-text);
   font:
     16px/1.6 'DM Sans',
     sans-serif;
-  background: #fbf9fd;
+  background: var(--bv-page);
   min-height: 100vh;
 }
 * {
@@ -14,12 +14,12 @@ nav {
   display: flex;
   gap: 24px;
   flex-wrap: wrap;
-  border-bottom: 1px solid #e8e2ef;
+  border-bottom: 1px solid var(--bv-border);
   padding: 22px 5%;
-  background: white;
+  background: var(--bv-surface);
 }
 a {
-  color: #665498;
+  color: var(--bv-primary-hover);
   text-decoration: none;
 }
 a:hover {
@@ -49,10 +49,10 @@ h3 {
   margin: 12px 0;
 }
 p {
-  color: #797486;
+  color: var(--bv-text-muted);
 }
 .eyebrow {
-  color: #7465ad;
+  color: var(--bv-primary);
   font-size: 12px;
   letter-spacing: 2px;
 }
@@ -68,8 +68,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #7465ad;
-  color: white;
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
   border: 0;
   border-radius: 8px;
   padding: 12px 20px;
@@ -78,9 +78,9 @@ button {
   text-decoration: none;
 }
 .secondary {
-  background: white;
-  color: #665498;
-  border: 1px solid #e8e2ef;
+  background: var(--bv-surface);
+  color: var(--bv-primary-hover);
+  border: 1px solid var(--bv-border);
 }
 button:disabled {
   opacity: 0.55;
@@ -94,8 +94,8 @@ button:disabled {
 }
 .card,
 .panel {
-  background: white;
-  border: 1px solid #e8e2ef;
+  background: var(--bv-surface);
+  border: 1px solid var(--bv-border);
   border-radius: 14px;
   padding: 24px;
 }
@@ -117,21 +117,21 @@ button:disabled {
 }
 .state {
   padding: 28px;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 12px;
   margin: 24px 0;
-  background: white;
+  background: var(--bv-surface);
 }
 .error {
-  color: #933c4a;
-  background: #fff4f6;
+  color: var(--bv-danger);
+  background: var(--bv-danger-soft);
 }
 .prose {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .rating {
-  color: #7465ad;
+  color: var(--bv-primary);
   font-weight: 600;
 }
 label {
@@ -144,11 +144,11 @@ textarea {
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1px solid #d9cfe5;
+  border: 1px solid var(--bv-border);
   border-radius: 8px;
   font: inherit;
-  color: #302b43;
-  background: white;
+  color: var(--bv-text);
+  background: var(--bv-field);
 }
 textarea {
   min-height: 180px;
@@ -167,11 +167,11 @@ form.panel {
   margin-top: 0;
 }
 .validation {
-  color: #933c4a;
+  color: var(--bv-danger);
   font-size: 14px;
 }
 :focus-visible {
-  outline: 3px solid #8e9fe1;
+  outline: 3px solid var(--bv-primary);
   outline-offset: 3px;
 }
 @media (max-width: 600px) {

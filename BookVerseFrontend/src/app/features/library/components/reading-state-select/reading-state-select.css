@@ -49,3 +49,11 @@ select:disabled {
   opacity: 0.65;
   cursor: wait;
 }
+
+label {
+  color: var(--bv-text);
+}
+
+select:focus-visible {
+  outline-color: var(--bv-primary);
+}

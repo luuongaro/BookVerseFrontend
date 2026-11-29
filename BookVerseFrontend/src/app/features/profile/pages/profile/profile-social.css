@@ -194,3 +194,53 @@ button:disabled {
     margin-left: 0;
   }
 }
+
+.profile-button,
+.profile-state button,
+.group-picker,
+.avatar-option {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.profile-primary,
+.avatar-edit {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.group-picker select {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.profile-error {
+  color: var(--bv-danger);
+}
+
+.avatar-picker {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.avatar-option.is-selected {
+  background: var(--bv-primary-soft);
+}
+
+.profile-button:focus-visible,
+.profile-state button:focus-visible,
+.group-picker select:focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+.profile-error {
+  color: var(--bv-danger);
+}
+
+.profile-success {
+  color: var(--bv-success);
+}

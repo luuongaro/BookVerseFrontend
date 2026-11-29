@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #898397;
-  --line: #e7dfef;
-  --paper: #fcfafd;
-  --sidebar-bg: #f5f2f9;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --sidebar-bg: var(--bv-surface-soft);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -1222,4 +1222,103 @@
   .discover-search {
     width: 100%;
   }
+}
+
+.group-tabs button,
+.group-search input,
+.discover-search,
+.group-card,
+.state-message,
+.empty-state,
+.pagination button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.group-tabs button,
+.pagination button {
+  color: var(--bv-primary-hover);
+}
+
+.group-tabs button.selected,
+.pagination button.active,
+.primary-button {
+  background: var(--bv-primary);
+  border-color: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.group-search input,
+.discover-search input {
+  color: var(--bv-text);
+}
+
+.hero {
+  border-color: var(--bv-border);
+  background: var(--bv-primary-soft);
+}
+
+.hero::before,
+.hero::after {
+  border-color: var(--bv-border);
+}
+
+.state-error {
+  color: var(--bv-danger);
+}
+
+.app-footer {
+  border-top-color: var(--bv-border);
+  color: var(--bv-text-muted);
+}
+
+.sidebar {
+  border-right-color: var(--bv-border);
+}
+
+.sidebar-label,
+.sidebar-link,
+.sidebar-quote,
+.account-info small,
+.account-arrow,
+.topbar,
+.breadcrumb,
+.breadcrumb a,
+.reading-groups-heading h2 small,
+.card-type,
+.card-meta-label,
+.card-date,
+.group-status,
+.card-description {
+  color: var(--bv-text-muted);
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.topbar {
+  border-bottom-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.breadcrumb strong,
+.empty-state h3 {
+  color: var(--bv-text);
+}
+
+.discover-search:focus-within {
+  border-color: var(--bv-primary);
+  box-shadow: 0 0 0 3px var(--bv-primary-soft);
+}
+
+.discover-search__clear {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.discover-search__clear:hover {
+  background: var(--bv-surface-soft);
 }

@@ -27,11 +27,11 @@
 .session-dialog {
   width: min(440px, 100%);
   padding: 32px;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 18px;
-  background: #fff;
-  color: #302b43;
-  box-shadow: 0 20px 60px rgb(38 31 51 / 20%);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 20px 60px var(--bv-shadow);
   text-align: center;
 }
 
@@ -41,15 +41,15 @@
 
 .session-dialog p {
   margin: 0 0 24px;
-  color: #797486;
+  color: var(--bv-text-muted);
 }
 
 .session-dialog button {
   padding: 12px 20px;
   border: 0;
   border-radius: 10px;
-  background: #7465ad;
-  color: #fff;
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

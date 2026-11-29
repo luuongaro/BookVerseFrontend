@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --lilac: #bfa4cf;
-  --ink: #302b43;
-  --muted: #797486;
-  --paper: #fbf9fd;
-  --line: #e8e2ef;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --lilac: var(--bv-primary-soft);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --paper: var(--bv-page);
+  --line: var(--bv-border);
 
   --serif:
     'Libre Caslon Display',
@@ -618,5 +618,49 @@
     gap: 8px;
     margin-top: 40px;
   }
+}
+
+.chapter-body,
+:host ::ng-deep .chapter-body strong,
+:host ::ng-deep .chapter-body em {
+  color: var(--bv-text);
+}
+
+.page-button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.page-button:hover:not(:disabled),
+.bookmark-button:hover,
+.bookmark-button[aria-pressed='true'] {
+  background: var(--bv-primary-soft);
+}
+
+.chapter-navigation {
+  border-color: var(--bv-border);
+}
+
+.chapter-nav-link strong {
+  color: var(--bv-primary);
+}
+
+.progress-saved {
+  color: var(--bv-success);
+}
+
+.progress-error,
+.reader-state.error {
+  color: var(--bv-danger);
+}
+
+.chapter-position,
+.chapter-number-label,
+.chapter-nav-link small,
+.reader-end,
+.reader-end p,
+.reader-footer {
+  color: var(--bv-text-muted);
 }
 

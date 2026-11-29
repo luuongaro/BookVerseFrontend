@@ -534,3 +534,129 @@ button {
     padding: 20px;
   }
 }
+
+:host {
+  color: var(--bv-text);
+}
+
+.page-heading p,
+.story-label small,
+.chapter-status,
+.pagination,
+.state,
+.empty-desk,
+.chapter-state,
+.confirm-dialog > p {
+  color: var(--bv-text-muted);
+}
+
+a,
+.chapter-action,
+.pagination button,
+.state button,
+.chapter-state button {
+  color: var(--bv-primary-hover);
+}
+
+.primary {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.primary:hover {
+  background: var(--bv-primary-hover);
+}
+
+.story-panel,
+.chapter-panel,
+.chapter-list,
+.state,
+.empty-desk,
+.confirm-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.story-option {
+  color: var(--bv-text);
+}
+
+.story-option:hover,
+.story-option.selected,
+.story-mark,
+.count,
+.empty-icon {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-primary-hover);
+}
+
+.story-heading {
+  border-color: var(--bv-border);
+  background: linear-gradient(
+    120deg,
+    var(--bv-surface-soft),
+    var(--bv-surface)
+  );
+}
+
+.chapter-row,
+.chapter-action,
+.pagination button,
+.state button,
+.chapter-state button {
+  border-color: var(--bv-border);
+  color: var(--bv-primary-hover);
+}
+
+.chapter-row:nth-child(even),
+.chapter-action:hover {
+  background: var(--bv-surface-soft);
+}
+
+.chapter-info h4,
+.empty-desk h2 {
+  color: var(--bv-text);
+}
+
+.chapter-action.delete {
+  border-color: var(--bv-danger);
+  color: var(--bv-danger);
+}
+
+.chapter-action.delete:hover {
+  background: var(--bv-danger-soft);
+}
+
+.confirm-dialog {
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+/* Editar: lavanda */
+.chapter-action:not(.preview):not(.delete) {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.chapter-action:not(.preview):not(.delete):hover {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+/* Eliminar: rosa de peligro */
+.chapter-action.delete {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.chapter-action.delete:hover {
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}

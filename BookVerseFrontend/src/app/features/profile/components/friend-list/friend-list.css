@@ -8,3 +8,24 @@ p { color: #797486; }
 .friend-card a { padding: 8px 14px; border: 1px solid #d8cae8; border-radius: 9px; color: #665498; text-decoration: none; font-size: 13px; }
 .friend-card a:focus-visible { outline: 2px solid #7465ad; outline-offset: 3px; }
 button { font: inherit; color: #665498; border: 1px solid #e8e2ef; border-radius: 8px; background: white; padding: 6px 10px; cursor: pointer; }
+
+p {
+  color: var(--bv-text-muted);
+}
+
+.friend-card {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.friend-card a,
+button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.friend-card a:focus-visible {
+  outline-color: var(--bv-primary);
+}

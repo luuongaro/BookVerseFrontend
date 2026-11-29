@@ -28,3 +28,38 @@
   --reading-background: #f9edf0;
   --reading-border: #d3a4b0;
 }
+
+:host-context(html[data-theme='dark']):host([data-state='WANT_TO_READ']),
+:host-context(html[data-theme='dark']) .reading-state[data-state='WANT_TO_READ'] {
+  --reading-color: #c7b4f3;
+  --reading-background: #3c3150;
+  --reading-border: #655188;
+}
+
+:host-context(html[data-theme='dark']):host([data-state='IN_PROGRESS']),
+:host-context(html[data-theme='dark']) .reading-state[data-state='IN_PROGRESS'] {
+  --reading-color: #a9d0f1;
+  --reading-background: #263b4c;
+  --reading-border: #456783;
+}
+
+:host-context(html[data-theme='dark']):host([data-state='FINISHED']),
+:host-context(html[data-theme='dark']) .reading-state[data-state='FINISHED'] {
+  --reading-color: #a4d6b0;
+  --reading-background: #283d32;
+  --reading-border: #4c7659;
+}
+
+:host-context(html[data-theme='dark']):host([data-state='RE_READING']),
+:host-context(html[data-theme='dark']) .reading-state[data-state='RE_READING'] {
+  --reading-color: #e6c783;
+  --reading-background: #453922;
+  --reading-border: #80683c;
+}
+
+:host-context(html[data-theme='dark']):host([data-state='ABANDONED']),
+:host-context(html[data-theme='dark']) .reading-state[data-state='ABANDONED'] {
+  --reading-color: #e6a4b5;
+  --reading-background: #452d35;
+  --reading-border: #805060;
+}

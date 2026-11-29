@@ -26,7 +26,7 @@
 }
 .book-preview-trigger:focus-visible {
   border-radius: 0.5rem;
-  outline: 3px solid #9caeea;
+  outline: 3px solid var(--bv-primary);
   outline-offset: 4px;
 }
 .book-preview-backdrop {
@@ -43,7 +43,7 @@
   max-height: min(720px, calc(100vh - 48px));
   margin: 0;
   overflow: auto;
-  box-shadow: 0 20px 60px rgb(48 43 67 / 25%);
+  box-shadow: 0 20px 60px var(--bv-shadow);
 }
 .book-preview__header {
   display: flex;

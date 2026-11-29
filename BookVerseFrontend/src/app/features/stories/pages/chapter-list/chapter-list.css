@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --lilac: #bfa4cf;
-  --ink: #302b43;
-  --muted: #797486;
-  --paper: #fbf9fd;
-  --line: #e8e2ef;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --lilac: var(--bv-primary-soft);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --paper: var(--bv-page);
+  --line: var(--bv-border);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -492,4 +492,69 @@
 }
 .confirm-dialog::backdrop {
   background: #302b4370;
+}
+
+.chapter-list,
+.chapter-card,
+.chapter-action.edit,
+.chapter-pagination button,
+.chapter-action.delete,
+.confirm-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.chapter-card:hover,
+.chapter-card.draft,
+.chapter-action.edit:hover {
+  background: var(--bv-surface-soft);
+}
+
+.chapter-action.edit,
+.chapter-pagination button,
+.chapter-action.delete {
+  color: var(--bv-primary);
+}
+
+.new-chapter-button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.new-chapter-button:hover {
+  background: var(--bv-primary-hover);
+}
+
+.confirm-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.chapter-action.edit {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.chapter-action.edit:hover {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.chapter-action.delete {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.chapter-action.delete:hover {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
 }

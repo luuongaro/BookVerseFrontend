@@ -583,3 +583,127 @@
     flex-direction: column;
   }
 }
+
+:host {
+  color: var(--bv-text);
+}
+
+.page-heading p,
+.role-callout small,
+.stat-card small,
+.panel-heading p,
+.user-cell small,
+.panel-footer,
+.roles-legend,
+.inactive-label,
+.empty-state {
+  color: var(--bv-text-muted);
+}
+
+.page-heading h1,
+.stat-card strong,
+.panel-heading h2,
+.user-cell strong,
+.roles-legend strong {
+  color: var(--bv-text);
+}
+
+.role-callout,
+.stat-card,
+.users-panel {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.role-callout {
+  background: linear-gradient(
+    120deg,
+    var(--bv-surface-soft),
+    var(--bv-surface)
+  );
+}
+
+.panel-heading,
+.panel-footer,
+.users-table td {
+  border-color: var(--bv-border);
+}
+
+.search-box input,
+.role-filter {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.search-box input:focus,
+.role-filter:focus {
+  border-color: var(--bv-primary);
+}
+
+.users-table th,
+.role-option {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.users-table tbody tr:hover {
+  background: var(--bv-surface-soft);
+}
+
+.role-badge {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.role-option input {
+  accent-color: var(--bv-primary);
+}
+
+.save-button,
+.state button,
+.pagination button:hover:not(:disabled),
+.pagination button.active {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.save-button:hover:not(:disabled) {
+  background: var(--bv-primary-hover);
+}
+
+.pagination button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.deactivate-button {
+  border-color: var(--bv-danger);
+  background: var(--bv-surface);
+  color: var(--bv-danger);
+}
+
+.deactivate-button:hover:not(:disabled) {
+  background: var(--bv-danger-soft);
+}
+
+.notice {
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
+}
+
+.state {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.state.error {
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.state.error button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}

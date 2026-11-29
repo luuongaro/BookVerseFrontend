@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #898397;
-  --line: #e7dfef;
-  --paper: #fcfafd;
-  --sidebar-bg: #f5f2f9;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --sidebar-bg: var(--bv-surface-soft);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -785,4 +785,77 @@ form {
   .confirmation-actions {
     flex-direction: column-reverse;
   }
+}
+
+.topbar {
+  background: var(--bv-surface);
+}
+
+.form-card,
+.field input,
+.field select,
+.member-search,
+.remove-member-button,
+.confirmation-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.field input,
+.field select,
+.member-search {
+  background: var(--bv-field);
+}
+
+.group-note--library,
+.group-name-hint,
+.permission-notice {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.primary-button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.secondary-button {
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+}
+
+.danger-button,
+.remove-member-button {
+  color: var(--bv-danger);
+}
+
+.danger-button:hover:not(:disabled) {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+}
+
+.field-error,
+.form-error {
+  color: var(--bv-danger);
+}
+
+.confirmation-dialog {
+  background: var(--bv-surface);
+}
+
+.app-footer {
+  color: var(--bv-text-muted);
+}
+
+.danger-button {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.danger-button:hover:not(:disabled) {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
 }

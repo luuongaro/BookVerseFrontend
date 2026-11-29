@@ -5,14 +5,14 @@
   flex-wrap: wrap;
   gap: 14px;
   margin: 24px 0;
-  color: #797486;
+  color: var(--bv-text-muted);
   font-size: 14px;
 }
 .access-badge {
   padding: 4px 12px;
   border-radius: 20px;
-  background: #eee7f5;
-  color: #665498;
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
   font-size: 12px;
   font-weight: 600;
 }
@@ -28,7 +28,7 @@
   gap: 20px;
   margin: 30px 0 8px;
   padding-bottom: 30px;
-  border-bottom: 1px solid #e8e2ef;
+  border-bottom: 1px solid var(--bv-border);
 }
 .reading-actions,
 .related-links,
@@ -49,10 +49,7 @@
 }
 .story-actions .button:hover {
   text-decoration: none;
-  background: #665498;
-}
-.story-actions .secondary:hover {
-  background: #f0eaf6;
+  background: var(--bv-primary-soft);
 }
 .save-button:disabled {
   opacity: 0.7;
@@ -70,9 +67,9 @@
 }
 .manage-story summary {
   padding: 10px 14px;
-  border: 1px solid #ded5e9;
+  border: 1px solid var(--bv-border);
   border-radius: 10px;
-  color: #665498;
+  color: var(--bv-primary-hover);
   background: transparent;
   cursor: pointer;
   list-style: none;
@@ -82,7 +79,7 @@
 }
 .manage-story summary:hover,
 .manage-story[open] summary {
-  background: #f0eaf6;
+  background: var(--bv-primary-soft);
 }
 .manage-options {
   position: absolute;
@@ -92,10 +89,10 @@
   display: grid;
   width: 210px;
   padding: 6px;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 12px 28px #302b4314;
+  background: var(--bv-surface);
+  box-shadow: 0 12px 28px var(--bv-shadow);
 }
 .manage-options a,
 .manage-options button {
@@ -103,20 +100,20 @@
   padding: 10px 12px;
   border-radius: 6px;
   background: transparent;
-  color: #665498;
+  color: var(--bv-primary-hover);
   font: inherit;
   text-align: left;
   text-decoration: none;
 }
 .manage-options a:hover,
 .manage-options button:hover {
-  background: #f5f0f9;
+  background: var(--bv-surface-soft);
 }
 .manage-options .delete-option {
   margin-top: 4px;
-  border-top: 1px solid #eee7f3;
+  border-top: 1px solid var(--bv-border);
   border-radius: 0 0 6px 6px;
-  color: #933c4a;
+  color: var(--bv-danger);
 }
 .story-actions svg,
 .chapter-edit svg {
@@ -131,9 +128,10 @@
   gap: 20px;
   margin: 0 0 22px;
   padding: 14px 16px;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bv-surface);
+  color: var(--bv-text);
 }
 
 .story-author {
@@ -149,8 +147,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #e8dff0;
-  color: #625194;
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
   font-family: Georgia, 'Times New Roman', serif;
 }
 
@@ -160,14 +158,14 @@
 }
 
 .author-label {
-  color: #827c91;
+  color: var(--bv-text-muted);
   font-size: 10px;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
 .author-name {
-  color: #302b43;
+  color: var(--bv-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -199,9 +197,10 @@
 
 .chapters-list {
   overflow: hidden;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bv-surface);
+  color: var(--bv-text);
 }
 
 .chapter-row {
@@ -215,7 +214,7 @@
 }
 
 .chapter-row + .chapter-row {
-  border-top: 1px solid #e8e2ef;
+  border-top: 1px solid var(--bv-border);
 }
 
 .chapter-number {
@@ -250,7 +249,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #9c8ea5;
+  color: var(--bv-text-muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -279,7 +278,7 @@
   gap: 9px;
   border: 0;
   background: transparent;
-  color: #625194;
+  color: var(--bv-primary-hover);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -301,29 +300,34 @@
   justify-content: center;
   gap: 16px;
   margin: 18px 0 0;
-  color: #827c91;
+  color: var(--bv-text-muted);
   font-size: 13px;
 }
 
 .chapter-pagination button {
   min-height: 36px;
   padding: 7px 13px;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 9px;
-  background: #fff;
-  color: #625194;
+  background: var(--bv-surface);
+  color: var(--bv-primary-hover);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .chapter-pagination button:hover:not(:disabled) {
-  background: #f0eaf6;
+  background: var(--bv-primary-soft);
 }
 
 .chapter-pagination button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.chapter-actions,
+.chapter-pagination button {
+  color: var(--bv-primary-hover);
 }
 
 .reviews-note {
@@ -334,12 +338,12 @@
   margin-top: 28px;
   padding: 18px 22px;
   border-radius: 16px;
-  background: #f3eff7;
+  background: var(--bv-primary-soft);
 }
 
 .reviews-note p {
   margin: 0;
-  color: #6f697d;
+  color: var(--bv-text-muted);
   font-size: 14px;
 }
 
@@ -351,20 +355,21 @@
 }
 
 .danger {
-  background: #933c4a;
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
 }
 .confirm-dialog {
   width: min(460px, calc(100% - 32px));
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  border: 1px solid #e8e2ef;
+  border: 1px solid var(--bv-border);
   border-radius: 14px;
   padding: 28px;
-  color: #302b43;
-  background: #fbf9fd;
+  color: var(--bv-text);
+  background: var(--bv-surface);
 }
 .confirm-dialog::backdrop {
-  background: #302b4370;
+  background: rgb(15 10 22 / 65%);
 }
 @media (max-width: 600px) {
   .reading-actions {

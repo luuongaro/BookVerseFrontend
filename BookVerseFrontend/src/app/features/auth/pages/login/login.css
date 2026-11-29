@@ -1,10 +1,10 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #797486;
-  --line: #e8e2ef;
-  --paper: #fbf9fd;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -218,17 +218,17 @@
   width: 100%;
   min-height: 46px;
   padding: 13px 15px;
-  border: 1px solid #e4deed;
+  border: 1px solid var(--bv-border);
   border-radius: 7px;
   outline-color: var(--lavender);
-  background: #fff;
+  background: var(--bv-field);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 14px;
 }
 
 .auth-form input::placeholder {
-  color: #b0a8bb;
+  color: var(--bv-text-muted);
 }
 
 .input-with-icon {
@@ -251,7 +251,7 @@
   place-items: center;
   border: 0;
   background: transparent;
-  color: #a99eb8;
+  color: var(--bv-text-muted);
   cursor: pointer;
   transform: translateY(-50%);
 }
@@ -273,13 +273,13 @@
 
 .field-error {
   margin-top: -14px;
-  color: #a44d68;
+  color: var(--bv-danger);
   font-size: 12px;
 }
 
 .form-footnote {
   margin-top: -3px;
-  color: #93889f;
+  color: var(--bv-text-muted);
   font-size: 14px;
 }
 
@@ -296,7 +296,7 @@
   border: 0;
   border-radius: 8px;
   background: var(--lavender);
-  color: #fff;
+  color: var(--bv-on-primary);
   font-family: var(--sans);
   font-size: 14px;
   font-weight: 550;
@@ -311,7 +311,7 @@
 
 .form-switch {
   margin-top: 5px;
-  color: #92879d;
+  color: var(--bv-text-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -329,7 +329,7 @@
 
 .auth-bottom {
   padding-bottom: 32px;
-  color: #a29aad;
+  color: var(--bv-text-muted);
   font-size: 12px;
   text-align: center;
 }

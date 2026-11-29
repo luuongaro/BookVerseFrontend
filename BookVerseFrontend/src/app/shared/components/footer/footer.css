@@ -12,8 +12,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border-top: 1px solid #e8e2ef;
-  color: #9d95a9;
+  border-top: 1px solid var(--bv-border);
+  color: var(--bv-text-muted);
   font-family: 'DM Sans', Arial, sans-serif;
 }
 
@@ -22,7 +22,7 @@
 }
 
 .footer-copyright {
-  color: #9d95a9;
+  color: var(--bv-text-muted);
   font-size: 12px;
   text-align: right;
 }

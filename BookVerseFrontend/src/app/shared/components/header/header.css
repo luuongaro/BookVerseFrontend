@@ -1,9 +1,9 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --line: #e8e2ef;
-  --paper: #fbf9fd;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -114,7 +114,7 @@
 
 .button.primary {
   background: var(--lavender);
-  color: #fff !important;
+  color: var(--bv-on-primary) !important;
 }
 
 .button.primary:hover {

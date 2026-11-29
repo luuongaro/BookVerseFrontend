@@ -1,10 +1,10 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --lilac: #bfa4cf;
-  --ink: #302b43;
-  --muted: #797486;
-  --paper: #fbf9fd;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --lilac: var(--bv-primary-soft);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --paper: var(--bv-page);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -463,4 +463,40 @@
     right: 20px;
     font-size: 10px;
   }
+}
+
+.landing {
+  background:
+    radial-gradient(
+      ellipse at 70% 40%,
+      color-mix(in srgb, var(--bv-primary) 12%, transparent),
+      transparent 65%
+    ),
+    var(--bv-page);
+}
+
+.hero-actions .button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.hero-actions .button:hover {
+  background: var(--bv-primary-hover);
+}
+
+.arch-image {
+  border-color: var(--bv-surface);
+  outline-color: var(--bv-border);
+  box-shadow: 0 25px 45px var(--bv-shadow);
+}
+
+.floating-note {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+  box-shadow: 0 10px 30px var(--bv-shadow);
+}
+
+.floating-note strong {
+  color: var(--bv-text);
 }

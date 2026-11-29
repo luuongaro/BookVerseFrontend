@@ -14,3 +14,36 @@ button.secondary { color: #665498; background: white; border-color: #e1d9ec; }
 button:disabled { opacity: .6; cursor: default; }
 .error { color: #a33e57; }
 @media (max-width: 600px) { .notifications { padding: 32px 20px; } h1 { font-size: 38px; } .notice { align-items: flex-start; flex-direction: column; } }
+
+:host {
+  background: var(--bv-page);
+  color: var(--bv-text);
+}
+
+.intro,
+.empty,
+time {
+  color: var(--bv-text-muted);
+}
+
+.notice {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+button {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+button.secondary {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.error {
+  color: var(--bv-danger);
+}
