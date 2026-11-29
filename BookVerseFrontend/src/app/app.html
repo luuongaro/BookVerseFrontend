@@ -1,1 +1,14 @@
+<button
+  class="theme-toggle"
+  type="button"
+  (click)="toggleTheme()"
+  [attr.aria-pressed]="theme() === 'dark'"
+  [attr.aria-label]="theme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+>
+  <span class="theme-toggle-icon" aria-hidden="true">
+    {{ theme() === 'dark' ? '☼' : '☾' }}
+  </span>
+  <span>{{ theme() === 'dark' ? 'Modo claro' : 'Modo oscuro' }}</span>
+</button>
+
 <router-outlet />

@@ -155,3 +155,49 @@ button:hover:not(:disabled) {
     flex-wrap: wrap;
   }
 }
+
+:host {
+  color: var(--bv-text);
+}
+
+input {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+input:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+.user-card {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.user-card.selected {
+  border-color: var(--bv-primary);
+  background: var(--bv-surface-soft);
+}
+
+.profile-link {
+  color: var(--bv-primary-hover);
+}
+
+button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+button:hover:not(:disabled) {
+  background: var(--bv-primary-soft);
+}
+
+.state,
+.pagination {
+  color: var(--bv-text-muted);
+}

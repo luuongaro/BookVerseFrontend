@@ -356,3 +356,91 @@
     transition: none;
   }
 }
+
+:host {
+  color: var(--bv-text);
+}
+
+.story-filters label {
+  color: var(--bv-primary-hover);
+}
+
+.story-filters input,
+.story-filters select,
+.group-search input {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.story-filters .friends-filter input {
+  accent-color: var(--bv-primary);
+}
+
+.story-filters button,
+.new-story-btn {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.story-filters .clear-filters {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary-hover);
+}
+
+.story-filters :is(input, select, button):focus-visible,
+:where(a, button):focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+.genres-error,
+.story-state.error {
+  color: var(--bv-danger);
+}
+
+.view-tabs {
+  border-bottom-color: var(--bv-border);
+}
+
+.view-tabs a,
+.stories-count,
+.story-author,
+.story-description,
+.story-pagination,
+.story-state {
+  color: var(--bv-text-muted);
+}
+
+.view-tabs a:hover,
+.view-tabs a[aria-current='page'],
+.story-link {
+  color: var(--bv-primary-hover);
+}
+
+.view-tabs a[aria-current='page']::after {
+  background: var(--bv-primary);
+}
+
+.story-card,
+.story-state,
+.story-pagination button,
+.story-state button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.story-badge {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.story-state.error {
+  background: var(--bv-danger-soft);
+}
+
+.story-pagination button,
+.story-state button {
+  color: var(--bv-primary-hover);
+}

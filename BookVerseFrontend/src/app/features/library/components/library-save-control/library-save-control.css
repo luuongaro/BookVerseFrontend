@@ -80,3 +80,30 @@ p {
   }
 }
 
+.library-control {
+  border-color: var(--bv-border);
+  border-left-color: var(--bv-primary);
+  background: var(--bv-surface);
+}
+
+h2 {
+  color: var(--bv-text);
+}
+
+button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+a {
+  color: var(--bv-primary-hover);
+}
+
+p {
+  color: var(--bv-text-muted);
+}
+
+:is(button, a):focus-visible {
+  outline-color: var(--bv-primary);
+}
+

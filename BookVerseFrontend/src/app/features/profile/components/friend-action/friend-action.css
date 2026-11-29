@@ -4,3 +4,17 @@ button:focus-visible { outline: 2px solid #7465ad; outline-offset: 3px; }
 button:disabled { opacity: .6; cursor: default; }
 span { color: #665498; font-size: 14px; }
 p { color: #a33e57; font-size: 13px; }
+
+button {
+  border-color: var(--bv-border);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+button:focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+span {
+  color: var(--bv-primary-hover);
+}

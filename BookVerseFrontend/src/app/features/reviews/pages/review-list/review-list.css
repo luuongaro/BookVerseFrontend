@@ -1,13 +1,13 @@
 :host {
   display: block;
-  --ink: #302b43;
-  --muted: #898398;
-  --lavender: #7465ad;
-  --violet: #665498;
-  --pale: #eee8f5;
-  --line: #e8e1ed;
-  --paper: #fcfbfd;
-  --white: #fff;
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --pale: var(--bv-primary-soft);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --white: var(--bv-surface);
   --serif: 'Libre Baskerville', Georgia, serif;
   --display: 'Libre Caslon Display', Georgia, serif;
   --sans: 'DM Sans', Arial, sans-serif;
@@ -1063,4 +1063,73 @@ select:focus-visible {
   border-radius: 50%;
   background: #eee8f5;
   object-fit: cover;
+}
+
+.topbar {
+  color: var(--bv-text-muted);
+  background: var(--bv-page);
+}
+
+.intro p,
+.total,
+.bar-row,
+.featured p,
+.person small,
+.review-card .quote-text,
+.book-tag,
+.footer,
+.footer strong {
+  color: var(--bv-text-muted);
+}
+
+.rating-panel,
+.featured,
+.review-card,
+.search input,
+.secondary-filters select,
+.featured-arrow {
+  border-color: var(--bv-border);
+  background-color: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.rating-panel {
+  background: linear-gradient(
+    135deg,
+    var(--bv-surface-soft),
+    var(--bv-surface)
+  );
+}
+
+.tab.active,
+.review-card .profile-avatar {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.primary {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.primary:hover {
+  background: var(--bv-primary-hover);
+}
+
+.sort,
+.page-button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.page-button:hover:not(:disabled) {
+  background: var(--bv-primary-soft);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-color: var(--bv-primary);
 }

@@ -414,3 +414,46 @@
   }
 }
 
+.leave-confirm-dialog,
+.cycle-create-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.cycle-dialog-close,
+.leave-creator-section,
+.leave-creator-search input,
+.leave-creator-list,
+.leave-creator-option,
+.leave-creator-selected {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.cycle-current-card,
+.cycle-cancel-confirmation,
+.leave-creator-option.is-selected {
+  background: var(--bv-surface-soft);
+}
+
+.cycle-form-grid input,
+.cycle-form-grid select {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.button-danger {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.button-danger:hover {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}
+

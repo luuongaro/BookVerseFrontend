@@ -79,3 +79,49 @@ textarea { min-height: 130px; }
     padding: 28px 22px;
   }
 }
+
+input,
+textarea {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--bv-primary);
+  outline-color: var(--bv-primary);
+}
+
+.hint {
+  color: var(--bv-text-muted);
+}
+
+.report-success-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+.report-success-dialog__icon {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.report-success-dialog h2 {
+  color: var(--bv-text);
+}
+
+.report-success-dialog p {
+  color: var(--bv-text-muted);
+}
+
+.report-success-dialog button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.report-success-dialog button:focus-visible {
+  outline-color: var(--bv-primary);
+}

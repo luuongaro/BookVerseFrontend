@@ -1,13 +1,13 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --lilac: #bfa4cf;
-  --mist: #eee3f6;
-  --ink: #302b43;
-  --muted: #797486;
-  --paper: #fbf9fd;
-  --line: #e8e2ef;
-  --sidebar-paper: #f2edf7;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --lilac: var(--bv-primary-soft);
+  --mist: var(--bv-primary-soft);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --paper: var(--bv-page);
+  --line: var(--bv-border);
+  --sidebar-paper: var(--bv-surface-soft);
 
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
 
@@ -918,4 +918,87 @@ textarea {
   white-space: pre;
   font-size: 8px;
   line-height: 5px;
+}
+
+.editor-layout,
+.manuscript-editor,
+.paper {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.manuscript-sidebar {
+  border-color: var(--bv-border);
+  background: linear-gradient(
+    180deg,
+    var(--bv-surface-soft),
+    var(--bv-surface)
+  );
+}
+
+.context-chapter:hover,
+.context-chapter.selected,
+.format-toolbar button:hover:not(:disabled),
+.format-toolbar button.active,
+.format-toolbar button[aria-pressed='true'] {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.chapter-title-input,
+.chapter-content-input {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.chapter-title-input::placeholder,
+.chapter-content-input::placeholder {
+  color: var(--bv-text-muted);
+}
+
+.format-toolbar,
+.format-toolbar button,
+.button.draft {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.editor-actions {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+}
+
+.button.publish {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.button.publish:hover:not(:disabled) {
+  background: var(--bv-primary-hover);
+}
+
+.error-message {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.success-message {
+  border-color: var(--bv-success);
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
+}
+
+.document-state {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.document-state.published {
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
 }

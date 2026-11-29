@@ -31,3 +31,58 @@ button:disabled { opacity: .6; cursor: default; }
   .section-heading h2 { font-size: 30px; }
   .badge-display { width: min(140px, 100%); }
 }
+
+.badge-section {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.section-heading h2,
+dialog,
+.heading h2 {
+  color: var(--bv-text);
+}
+
+.badge-display {
+  color: var(--bv-primary-hover);
+}
+
+.empty,
+dialog p {
+  color: var(--bv-text-muted);
+}
+
+dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.assign,
+.option {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.option.selected {
+  border-color: var(--bv-primary);
+}
+
+.edit,
+.close {
+  color: var(--bv-primary);
+}
+
+.remove {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+button:focus-visible {
+  outline-color: var(--bv-primary);
+}

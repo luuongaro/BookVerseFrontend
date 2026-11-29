@@ -212,3 +212,46 @@ main > p {
     box-sizing: border-box;
   }
 }
+
+.delete-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.review-detail-card {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  box-shadow: 0 8px 24px var(--bv-shadow);
+}
+
+.reviewer-info a,
+.review-detail-content {
+  color: var(--bv-text);
+}
+
+.reviewer-info small,
+main > p {
+  color: var(--bv-text-muted);
+}
+
+.review-detail-actions {
+  border-color: var(--bv-border);
+}
+
+.detail-action--quiet {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.detail-action--primary {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.detail-action--danger,
+.danger {
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}

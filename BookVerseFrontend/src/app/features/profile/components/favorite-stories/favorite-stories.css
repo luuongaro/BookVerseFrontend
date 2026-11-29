@@ -150,3 +150,45 @@ button:focus-visible {
     padding: 8px 0 28px;
   }
 }
+
+h2 {
+  color: var(--bv-text);
+}
+
+.favorite-card {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.favorite-link {
+  color: var(--bv-text);
+}
+
+.favorite-link:hover strong {
+  color: var(--bv-primary);
+}
+
+.story-info small,
+.story-info > span,
+.remove-favorite,
+.state,
+.pagination {
+  color: var(--bv-text-muted);
+}
+
+.explore-stories-button,
+.state button,
+.pagination button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary);
+}
+
+.explore-stories-button:hover {
+  background: var(--bv-primary-soft);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline-color: var(--bv-primary);
+}

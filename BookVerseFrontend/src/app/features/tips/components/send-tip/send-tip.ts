@@ -38,6 +38,7 @@ export const CHECKOUT_REDIRECT = new InjectionToken<(url: string) => void>('CHEC
     :host {
       display: block;
     }
+
     .tip-button {
       display: inline-flex;
       align-items: center;
@@ -46,41 +47,43 @@ export const CHECKOUT_REDIRECT = new InjectionToken<(url: string) => void>('CHEC
       max-width: 100%;
       min-height: 44px;
       padding: 11px 16px;
-      border: 1px solid #ded4ec;
+      border: 1px solid var(--bv-border);
       border-radius: 12px;
-      background: #faf7fd;
-      color: #665498;
-      font:
-        500 13px/1.4 'DM Sans',
-        Arial,
-        sans-serif;
+      background: var(--bv-surface-soft);
+      color: var(--bv-primary-hover);
+      font: 500 13px/1.4 'DM Sans', Arial, sans-serif;
       cursor: pointer;
     }
+
     .tip-button:hover:not(:disabled) {
-      border-color: #bca9d6;
-      background: #f0e9f8;
+      border-color: var(--bv-primary);
+      background: var(--bv-primary-soft);
     }
+
     .tip-button:disabled {
       opacity: 0.6;
       cursor: default;
     }
+
     .tip-button:focus-visible {
-      outline: 2px solid #7465ad;
+      outline: 2px solid var(--bv-primary);
       outline-offset: 3px;
     }
+
     .tip-amount {
       padding-left: 12px;
-      border-left: 1px solid #ded4ec;
-      color: #7d6a9e;
+      border-left: 1px solid var(--bv-border);
+      color: var(--bv-primary);
       font-size: 12px;
       white-space: nowrap;
     }
+
     .tip-error {
       max-width: 320px;
-      color: #a44d68;
+      margin: 8px 0 0;
+      color: var(--bv-danger);
       font-size: 12px;
       line-height: 1.5;
-      margin: 8px 0 0;
     }
   `,
 })

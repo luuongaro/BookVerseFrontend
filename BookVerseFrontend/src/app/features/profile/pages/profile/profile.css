@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #898397;
-  --line: #e8e2ef;
-  --paper: #fbf9fd;
-  --sidebar: #f5f1f8;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --sidebar: var(--bv-surface-soft);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -876,3 +876,78 @@
   }
 }
 .public-profile-link { color: var(--violet); font-size: 13px; text-underline-offset: 3px; }
+
+.topbar {
+  border-bottom-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.cover-button,
+.cover-option,
+.username-edit-form input,
+.reading-card,
+.secondary-card {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.cover-button:hover,
+.cover-picker-close {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.cover-picker,
+.cover-option,
+.username-edit-form input {
+  background: var(--bv-surface);
+}
+
+.cover-picker {
+  border-color: var(--bv-border);
+  color: var(--bv-text);
+  box-shadow: 0 24px 100px var(--bv-shadow);
+}
+
+.cover-picker::backdrop {
+  background: rgb(15 10 22 / 65%);
+}
+
+.cover-picker-done {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.membership {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.reading-card::after,
+.want-card,
+.progress-card,
+.finished-card,
+.secondary-icon {
+  background: var(--bv-primary-soft);
+}
+
+.metric-overline,
+.reading-card p,
+.secondary-card p,
+.extra-note,
+.page-footer {
+  color: var(--bv-text-muted);
+}
+
+.metric-value,
+.reading-card h3,
+.secondary-card h3,
+.secondary-card > strong {
+  color: var(--bv-text);
+}
+
+.reading-scope,
+.page-footer {
+  border-color: var(--bv-border);
+}

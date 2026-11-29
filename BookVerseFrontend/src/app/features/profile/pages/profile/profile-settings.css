@@ -176,7 +176,7 @@
 }
 
 .settings-success {
-  color: #416c59 !important;
+  color: var(--bv-success) !important;
   font-weight: 600;
 }
 
@@ -491,4 +491,83 @@
 
 .deactivation-group-list li span {
   color: var(--muted);
+}
+
+.settings-menu,
+.creator-candidate-list,
+.creator-candidate,
+.creator-selected-option,
+.creator-transfer-item,
+.deactivation-section {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.settings-menu button {
+  color: var(--bv-primary-hover);
+}
+
+.settings-menu button:hover,
+.settings-menu button:focus-visible,
+.creator-candidate.is-selected {
+  background: var(--bv-primary-soft);
+}
+
+.profile-settings-dialog,
+.avatar-picker {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 24px 80px var(--bv-shadow);
+}
+
+.profile-settings-dialog::backdrop,
+.avatar-picker::backdrop {
+  background: rgb(15 10 22 / 65%);
+}
+
+.settings-close,
+.cover-picker-close {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.username-edit-form input,
+.creator-transfer-item input[type='search'] {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.profile-settings-dialog .profile-error,
+.account-danger-button {
+  color: var(--bv-danger);
+}
+
+.account-danger-button:hover {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+}
+
+.creator-selected-option {
+  box-shadow: inset 0 0 0 2px var(--bv-surface-soft);
+}
+
+.account-danger-button {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.account-danger-button:hover {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}
+
+.identity-badges .settings-button:hover {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
 }

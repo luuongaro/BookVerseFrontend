@@ -1,11 +1,11 @@
 :host {
-  --ink: #302b43;
-  --muted: #898398;
-  --lavender: #7465ad;
-  --violet: #665498;
-  --line: #e8e1ed;
-  --paper: #fcfbfd;
-  --white: #fff;
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --white: var(--bv-surface);
   --amber: #9b7442;
   --red: #a55e67;
   --green: #617f70;
@@ -1084,4 +1084,110 @@ img.review-cover.book-cover {
   .category-tab {
     flex: 0 0 auto;
   }
+}
+
+.topbar,
+.moderation-label,
+.head p,
+.stat small,
+.review-info small,
+.reason small,
+.report-count,
+.date,
+.foot,
+.page-footer {
+  color: var(--bv-text-muted);
+}
+
+.crumb strong,
+.stat strong,
+.head h1,
+.review-info strong {
+  color: var(--bv-text);
+}
+
+.toolbar,
+.report-table th,
+.report-table td,
+.meta-box,
+.history-event__content,
+.resolution-summary,
+.restore-panel {
+  border-color: var(--bv-border);
+}
+
+.report-table tbody tr:hover,
+.history-event__content,
+.resolution-summary,
+.restore-panel {
+  background: var(--bv-surface-soft);
+}
+
+.search input,
+.select,
+.resolution textarea,
+.modal,
+.meta-box {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.search input:focus,
+.select:focus,
+.resolution textarea:focus {
+  border-color: var(--bv-primary);
+}
+
+.modal-status-note {
+  color: var(--bv-text-muted);
+}
+
+.tab.active {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.report-table th {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.btn-approve {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: var(--bv-primary-hover);
+}
+
+.btn-reject {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.btn-reject:hover:not(:disabled) {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}
+
+.page-controls button {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.page-controls button.selected {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.search input:focus,
+.select:focus,
+.resolution textarea:focus {
+  outline-color: var(--bv-primary);
 }

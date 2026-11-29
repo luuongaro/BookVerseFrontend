@@ -1,11 +1,11 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #898397;
-  --line: #e8e2ef;
-  --paper: #fbf9fd;
-  --sidebar: #f6f3fa;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
+  --sidebar: var(--bv-surface);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -187,7 +187,7 @@
   font-size: 20px;
 }
 :host {
-  --sidebar: #f6f3fa;
+  --sidebar: var(--bv-surface);
 }
 .sidebar {
   overflow-y: auto;
@@ -239,4 +239,36 @@ a:focus-visible {
 .sidebar,
 .sidebar * {
   box-sizing: border-box;
+}
+
+.sidebar {
+  background: var(--bv-surface);
+}
+
+.sidebar-label,
+.sidebar-link,
+.sidebar-quote,
+.sidebar-quote p,
+.account-info small,
+.account-arrow {
+  color: var(--bv-text-muted);
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.account-link {
+  border-color: var(--bv-border);
+  color: var(--bv-text);
+}
+
+.avatar {
+  border-color: var(--bv-surface);
+}
+
+a:focus-visible {
+  outline-color: var(--bv-primary);
 }

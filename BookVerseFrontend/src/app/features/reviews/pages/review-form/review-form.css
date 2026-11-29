@@ -176,3 +176,54 @@ form.panel {
   color: #332d43;
   font-size: 0.9rem;
 }
+
+:host {
+  background: var(--bv-page);
+  color: var(--bv-text);
+}
+
+main > h1,
+.panel > label {
+  color: var(--bv-text);
+}
+
+form.panel {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 12px 32px var(--bv-shadow);
+}
+
+.panel select,
+.panel textarea {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.panel select:focus,
+.panel textarea:focus {
+  border-color: var(--bv-primary);
+}
+
+.review-note--library {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+.review-note--library strong {
+  color: var(--bv-primary);
+}
+
+.review-author {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+}
+
+.review-author__label {
+  color: var(--bv-text-muted);
+}
+
+.review-author__name {
+  color: var(--bv-text);
+}

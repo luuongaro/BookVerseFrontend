@@ -1,10 +1,10 @@
 :host {
-  --lavender: #7465ad;
-  --violet: #665498;
-  --ink: #302b43;
-  --muted: #898397;
-  --line: #e7dfef;
-  --paper: #fcfafd;
+  --lavender: var(--bv-primary);
+  --violet: var(--bv-primary-hover);
+  --ink: var(--bv-text);
+  --muted: var(--bv-text-muted);
+  --line: var(--bv-border);
+  --paper: var(--bv-page);
   --serif: 'Libre Caslon Display', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', Arial, sans-serif;
 
@@ -2102,4 +2102,128 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.detail-layout {
+  background: var(--bv-page);
+  color: var(--bv-text);
+}
+
+.topbar {
+  border-bottom-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+}
+
+.group-library-notice,
+.panel,
+.goal-panel,
+.members-panel,
+.conversation-panel,
+.comments-empty-state,
+.reading-history-cycle,
+.group-goal-history-item,
+.cycle-comments-history-item {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+.goal-create-form,
+.goal-empty-state,
+.goal-history-item,
+.edit-permission-note,
+.comment-progress-info {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+}
+
+.reading-now {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.button-outline,
+.member-carousel-arrow,
+.comment-action-button,
+.comment-library-link {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-primary-hover);
+}
+
+.button-outline:hover,
+.member-carousel-arrow:hover,
+.comment-library-link:hover {
+  background: var(--bv-primary-soft);
+}
+
+.button-primary {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+}
+
+.goal-create-form input,
+.goal-create-form select,
+.invite-form input,
+.comment-form input,
+.comment-form textarea {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.group-description,
+.group-meta,
+.goal-book,
+.goal-deadline,
+.member-state,
+.conversation-count,
+.comment-content p,
+.comment-content small,
+.comment-actions,
+.goal-history-item small {
+  color: var(--bv-text-muted);
+}
+
+.group-library-status--error,
+.state-error,
+.comment-action-button--danger {
+  color: var(--bv-danger);
+}
+
+.reference-update-dialog,
+.comment-report-success-dialog {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+.reference-card--personal,
+.reference-info {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+}
+
+.reference-chapter-input input {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+.comment-report-success-dialog__icon {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.comment-report-success-dialog p {
+  color: var(--bv-text-muted);
+}
+
+.comment-report-success-dialog button {
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
 }
