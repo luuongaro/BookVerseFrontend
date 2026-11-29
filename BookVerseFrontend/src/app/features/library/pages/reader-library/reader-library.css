@@ -1,0 +1,45 @@
+@import '../my-library/my-library.css';
+:host { display: block; min-height: 100vh; background: #faf7f6; color: #392c29; }
+.reader-library { max-width: 1160px; margin: auto; padding: 48px 36px 80px; }
+.back { color: #805f4d; text-decoration: none; font-weight: 600; }
+header { margin: 42px 0 28px; }
+.eyebrow { color: #987665; font-size: .75rem; font-weight: 700; letter-spacing: .13em; }
+h1 { margin: 8px 0; font: 400 clamp(2.3rem, 5vw, 4rem)/1.1 'Libre Caslon Display', Georgia, serif; overflow-wrap: anywhere; }
+header > p:last-child { color: #80726c; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+.filters a, .pagination a { border: 1px solid #e0d2ca; color: #705347; border-radius: 999px; padding: 10px 17px; text-decoration: none; background: #fff; }
+.filters a.selected { background: #69493b; color: #fff; border-color: #69493b; }
+.shelf { border-radius: 22px; background: #e7eee5; border: 1px solid #d3e1d3; padding: 24px; }
+.shelf-label { margin: 0 0 16px; color: #587564; font-size: .85rem; font-weight: 700; }
+.books { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 190px); gap: 14px; overflow-x: auto; padding: 8px 4px 22px; border-bottom: 7px solid #a7beab; }
+.book { min-height: 205px; border-radius: 9px 14px 14px 9px; padding: 20px 16px; display: flex; flex-direction: column; gap: 13px; text-decoration: none; color: #315449; background: #c5d9ca; box-shadow: inset 5px 0 #a3bfab, 0 4px 10px #354c3417; overflow-wrap: anywhere; }
+.book[data-color="1"] { background: #d8d5e7; color: #4f4765; box-shadow: inset 5px 0 #bcb4d3, 0 4px 10px #354c3417; }
+.book[data-color="2"] { background: #e8d6c6; color: #654f42; box-shadow: inset 5px 0 #d2baa7, 0 4px 10px #354c3417; }
+.book[data-color="3"] { background: #d2e0df; color: #405d62; box-shadow: inset 5px 0 #aac8c6, 0 4px 10px #354c3417; }
+.book strong { font: 400 1.35rem/1.2 Georgia, serif; }
+.kind { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.book small { margin-top: auto; }
+a:focus-visible { outline: 3px solid #725eae; outline-offset: 3px; }
+.message { padding: 25px; border-radius: 14px; background: #f3ebe7; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
+@media (max-width: 600px) { .reader-library { padding: 30px 20px 60px; } header { margin-top: 30px; } .shelf { padding: 18px; } .books { grid-auto-columns: 145px; } }
+
+.library-section { margin-top: 30px; }
+.library-section > h2 { color: #43302b; font: 400 2rem/1.2 'Libre Caslon Display', Georgia, serif; }
+.guest-shelf {
+  background: radial-gradient(ellipse at 50% 16%, #4b3731, #211917 74%) padding-box,
+    var(--grain) border-box,
+    linear-gradient(90deg, #241917, #604337 5%, #352420 48%, #69493a 97%, #261a18) border-box;
+  box-shadow: inset 0 8px 18px #100a0980, 0 2px 0 #8b6650, 0 20px 40px #2e1b1828, 0 0 0 1px #493329;
+}
+.guest-shelf .shelf-crown { background: var(--grain), linear-gradient(#6a4a3a, #35231e); }
+.guest-shelf .shelf-heading { background: #e6d2b4; border-color: #a68160; color: #503c31; }
+.guest-shelf .wood-shelf { border-top-color: #97705a; background: var(--grain), linear-gradient(#76513d, #4a3026 24%, #2b1c18 29%, #654432 64%, #281a16); }
+.guest-shelf .book-spine[data-color="0"] { background: #766081; color: #fff0db; }
+.guest-shelf .book-spine[data-color="1"] { background: #8c9bb9; color: #24324b; }
+.guest-shelf .book-spine[data-color="2"] { background: #d2ad93; color: #49352d; }
+.guest-shelf .book-spine[data-color="3"] { background: #42445e; color: #e7dab6; }
+.count { color: #80726c; }
+
+.guest-shelf { box-sizing: border-box; }
+.guest-shelf .book-spine { text-decoration: none; }

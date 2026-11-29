@@ -90,6 +90,13 @@ describe('Personal bookshelf screen', () => {
     await fixture.whenStable();
     return { fixture, getMyBooks, updateStatus };
   }
+  it('shows both reading and rereading in the profile activity filter', async () => {
+    const stories = [savedStory(1, 'IN_PROGRESS'), savedStory(2, 'RE_READING'), savedStory(3, 'FINISHED')];
+    const { fixture } = await setup({ entries: [], stories, unavailableCount: 0 });
+    fixture.componentInstance.setFilter('ONGOING');
+    expect(fixture.componentInstance.storyShelves().flatMap(shelf => shelf.entries).map(entry => entry.story.title))
+      .toEqual(['Historia 1', 'Historia 2']);
+  });
   it('sorts within each shelf by title or progress and leaves missing progress last', async () => {
     const entries = [
       { title: 'Zorro', value: 30 },

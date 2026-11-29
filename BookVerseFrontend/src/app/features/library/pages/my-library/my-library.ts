@@ -36,6 +36,7 @@ type LibraryProgressMode = 'PERCENTAGE' | 'CHAPTER';
 export class MyLibrary implements OnInit {
   private readonly service = inject(LibraryService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
   entries = signal<LibraryBook[]>([]);
   stories = signal<LibraryStory[]>([]);
   restrictedCount = signal(0);
@@ -52,7 +53,7 @@ export class MyLibrary implements OnInit {
   readonly shelfStates = READING_STATES.filter((state) => state !== 'ABANDONED');
   readonly readingStates = READING_STATES;
   private readonly addedId = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('saved'))),
+    this.route.queryParamMap.pipe(map((params) => params.get('saved'))),
     { initialValue: null },
   );
   readonly addedReading = computed(
@@ -480,14 +481,14 @@ export class MyLibrary implements OnInit {
   );
   readonly filteredBooks = computed(() =>
     this.libraryBooks().filter(
-      (entry) => this.filter() === 'all' || entry.reading.status === this.filter(),
+      (entry) => this.filter() === 'all' || entry.reading.status === this.filter() || (this.filter() === 'ONGOING' && ['IN_PROGRESS', 'RE_READING'].includes(entry.reading.status)),
     ),
   );
   readonly bookShelves = computed(() => this.groupByState(this.filteredBooks()));
   readonly storyShelves = computed(() =>
     this.groupByState(
       this.libraryStories().filter(
-        (entry) => this.filter() === 'all' || entry.reading.status === this.filter(),
+        (entry) => this.filter() === 'all' || entry.reading.status === this.filter() || (this.filter() === 'ONGOING' && ['IN_PROGRESS', 'RE_READING'].includes(entry.reading.status)),
       ),
     ),
   );
@@ -613,11 +614,13 @@ export class MyLibrary implements OnInit {
       : this.statusLabel(state);
   }
   setFilter(value: string): void {
-    if (value !== 'all' && !this.readingStates.some((state) => state === value)) return;
+    if (value !== 'all' && value !== 'ONGOING' && !this.readingStates.some((state) => state === value)) return;
     this.filter.set(value);
     for (const shelf of this.shelves()) shelf.nativeElement.scrollLeft = 0;
   }
   ngOnInit(): void {
+    const initialFilter = this.route.snapshot?.queryParamMap.get('filtro');
+    if (initialFilter) this.setFilter(initialFilter);
     this.load();
   }
   load(): void {
