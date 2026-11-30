@@ -1483,6 +1483,12 @@
   color: var(--lavender);
 }
 
+.dashboard-group-card__deadline {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .dashboard-group-card__link {
   display: inline-flex;
   align-items: center;

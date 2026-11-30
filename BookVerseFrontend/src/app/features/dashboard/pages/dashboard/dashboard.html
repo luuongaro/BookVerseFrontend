@@ -139,22 +139,11 @@
                       comience.
                     </p>
                   } @else if (card.activeGoal; as goal) {
-                    <div class="dashboard-group-card__goal">
-                      <div class="dashboard-group-card__goal-label">
-                        <span>Meta del grupo</span>
-                        <strong>{{ goalTargetLabel(card) }}</strong>
-                      </div>
-                      <p>
-                        Fecha objetivo:
-                        {{ goal.targetDate | date: 'dd/MM/yyyy' }}
-                      </p>
-                    </div>
-
-                    @if (card.progress; as progress) {
+                    @if (card.progress) {
                       <div
                         class="dashboard-group-card__progress"
                         role="progressbar"
-                        aria-label="Avance hacia la meta del grupo"
+                        aria-label="Meta grupal completada"
                         aria-valuemin="0"
                         aria-valuemax="100"
                         [attr.aria-valuenow]="goalCompletionPercent(card)"
@@ -164,17 +153,21 @@
                         ></span>
                       </div>
 
-                      <p class="dashboard-group-card__progress-caption">
-                        @if (goal.goalType === 'PERCENTAGE') {
-                          {{ progress.currentProgress }}% de
-                          {{ progress.targetProgress }}%
-                        } @else {
-                          Capítulo {{ progress.currentProgress }} de
-                          {{ progress.targetProgress }}
-                        }
+                      <div class="dashboard-group-card__progress-caption">
+                        <span>Progreso hacia la meta</span>
                         <strong>
-                          {{ goalCompletionPercent(card) | number: '1.0-0' }}%
+                          {{ goalCompletionPercent(card) | number: '1.0-0' }} %
                         </strong>
+                      </div>
+
+                      <p class="dashboard-group-card__deadline">
+                        Fecha objetivo:
+                        {{ goal.targetDate | date: 'dd/MM/yyyy' }}
+                      </p>
+                    } @else {
+                      <p class="dashboard-group-card__prompt">
+                        La meta está establecida, pero no hay datos de progreso
+                        disponibles.
                       </p>
                     }
                   } @else {

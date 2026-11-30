@@ -52,18 +52,6 @@ export class Dashboard implements OnInit {
     return this.groupCards.length;
   }
 
-  goalTargetLabel(card: DashboardGroupCard): string {
-    const goal = card.activeGoal;
-
-    if (!goal) {
-      return '';
-    }
-
-    return goal.goalType === 'PERCENTAGE'
-      ? `Alcanzar el ${goal.targetProgress}%`
-      : `Llegar al capítulo ${goal.targetProgress}`;
-  }
-
   goalCompletionPercent(card: DashboardGroupCard): number {
     const progress = card.progress;
 
