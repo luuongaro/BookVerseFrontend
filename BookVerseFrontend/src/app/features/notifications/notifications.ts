@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -16,6 +16,11 @@ interface MembershipRequest {
 interface Notice extends MembershipRequest { groupName: string; userName: string; }
 interface ChapterNotice { id: string; storyId: string; chapterId: string; storyTitle: string; chapterTitle: string; createdAt: string; read: boolean; }
 interface FriendRequest { id: string; userId: string; username: string; createdAt: string; }
+type NotificationCategory = 'all' | 'friends' | 'stories' | 'groups';
+type FeedItem =
+  | { kind: 'friend'; id: string; createdAt: string; source: FriendRequest }
+  | { kind: 'story'; id: string; createdAt: string; source: ChapterNotice }
+  | { kind: 'group'; id: string; createdAt: string; source: Notice };
 
 @Component({
   selector: 'app-notifications', imports: [DatePipe, UserAvatar],
@@ -39,6 +44,71 @@ export class Notifications implements OnInit {
   readonly friendsLoading = signal(true);
   readonly friendsError = signal('');
   readonly friendBusy = signal('');
+  readonly selectedCategory = signal<NotificationCategory>('all');
+
+  readonly feed = computed<FeedItem[]>(() => [
+    ...this.friendRequests().map(source => ({
+      kind: 'friend' as const,
+      id: source.id,
+      createdAt: source.createdAt,
+      source,
+    })),
+    ...this.chapterNotices().map(source => ({
+      kind: 'story' as const,
+      id: source.id,
+      createdAt: source.createdAt,
+      source,
+    })),
+    ...this.notices().map(source => ({
+      kind: 'group' as const,
+      id: source.idExternal,
+      createdAt: source.createdAt,
+      source,
+    })),
+  ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)));
+
+  readonly visibleFeed = computed(() => {
+    const category = this.selectedCategory();
+
+    if (category === 'all') return this.feed();
+
+    return this.feed().filter(item => {
+      if (category === 'friends') return item.kind === 'friend';
+      if (category === 'stories') return item.kind === 'story';
+      return item.kind === 'group';
+    });
+  });
+
+  readonly todayFeed = computed(() =>
+    this.visibleFeed().filter(item => this.isToday(item.createdAt)),
+  );
+
+  readonly previousFeed = computed(() =>
+    this.visibleFeed().filter(item => !this.isToday(item.createdAt)),
+  );
+
+  setCategory(category: NotificationCategory): void {
+    this.selectedCategory.set(category);
+  }
+
+  categoryCount(category: NotificationCategory): number {
+    const unreadStories = this.chapterNotices().filter(notice => !notice.read).length;
+
+    if (category === 'friends') return this.friendRequests().length;
+    if (category === 'stories') return unreadStories;
+    if (category === 'groups') return this.notices().length;
+
+    return this.friendRequests().length
+      + unreadStories
+      + this.notices().length;
+  }
+
+  private isToday(value: string): boolean {
+    const date = new Date(value);
+    const today = new Date();
+
+    return date.toDateString() === today.toDateString();
+  }
 
   ngOnInit(): void { this.load(); this.loadFriends(); this.loadChapters(); }
 
