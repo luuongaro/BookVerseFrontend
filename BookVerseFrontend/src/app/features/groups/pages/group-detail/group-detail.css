@@ -2115,6 +2115,12 @@
   color: var(--bv-text-muted);
 }
 
+.state-message {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+}
+
 .group-library-notice,
 .panel,
 .goal-panel,
@@ -2226,4 +2232,38 @@
 .comment-report-success-dialog button {
   background: var(--bv-primary);
   color: var(--bv-on-primary);
+}
+
+:host-context([data-theme='dark']) .reference-update-dialog::backdrop,
+:host-context([data-theme='dark']) .comment-report-success-dialog::backdrop {
+  background: rgb(8 5 14 / 68%);
+}
+
+:host-context([data-theme='dark']) .reference-dialog-heading__icon {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .reference-dialog-eyebrow,
+:host-context([data-theme='dark']) .reference-card--personal h3,
+:host-context([data-theme='dark']) .reference-card--personal .reference-total,
+:host-context([data-theme='dark']) .reference-chapter-input span {
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .reference-dialog-form > label,
+:host-context([data-theme='dark']) .reference-dialog-heading h2 {
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .reference-card--personal .reference-total {
+  border-top-color: var(--bv-border);
+}
+
+:host-context([data-theme='dark']) .reference-dialog-form .dialog-actions {
+  border-top-color: var(--bv-border);
+}
+
+:host-context([data-theme='dark']) .reference-chapter-input input {
+  color-scheme: dark;
 }
