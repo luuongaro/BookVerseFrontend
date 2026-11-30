@@ -10,7 +10,7 @@ interface Streak { currentStreak: number; longestStreak: number; totalActiveDays
 type ChallengeType = 'BOOK_CATEGORY' | 'STORY_GENRE' | 'BOOKVERSE_STORIES';
 interface Challenge { idExternal: string; title: string; description: string | null; challengeType: ChallengeType; theme: string | null; target: number; completed: number; remaining: number; percentage: number; startDate: string; endDate: string; completedChallenge: boolean; }
 
-@Component({ selector: 'app-reading-goals', imports: [ReactiveFormsModule, DatePipe, DecimalPipe], templateUrl: './reading-goals.html', styleUrl: './reading-goals.css' })
+@Component({ selector: 'app-reading-goals', imports: [ReactiveFormsModule, DatePipe, DecimalPipe], templateUrl: './reading-goals.html', styleUrls: ['./reading-goals.css'] })
 export class ReadingGoals implements OnInit {
   private http = inject(HttpClient);
   private fb = inject(FormBuilder);
