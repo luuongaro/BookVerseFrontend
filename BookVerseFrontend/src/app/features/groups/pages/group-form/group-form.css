@@ -647,7 +647,7 @@ form {
   opacity: 0.6;
 }
 
-.confirmation-dialog {
+:host-context([data-theme='dark']) .confirmation-dialog {
   width: min(440px, calc(100% - 32px));
   padding: 28px;
   border: 1px solid var(--line);
@@ -655,7 +655,7 @@ form {
   color: var(--ink);
 }
 
-.confirmation-dialog::backdrop {
+:host-context([data-theme='dark']) .confirmation-dialog::backdrop {
   background: rgb(39 31 51 / 40%);
   backdrop-filter: blur(3px);
 }
@@ -856,6 +856,48 @@ form {
 
 .danger-button:hover:not(:disabled) {
   border-color: var(--bv-danger);
+  background: var(--bv-danger);
+  color: var(--bv-on-primary);
+}
+
+.confirmation-dialog {
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+.confirmation-dialog::backdrop {
+  background: rgb(8 5 14 / 68%);
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog h2 {
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog p {
+  color: var(--bv-text-muted);
+  line-height: 1.55;
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog .secondary-button {
+  border-color: var(--bv-border);
+  background: transparent;
+  color: var(--bv-primary-hover);
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog .secondary-button:hover,
+:host-context([data-theme='dark']) .confirmation-dialog .secondary-button:focus-visible {
+  background: var(--bv-primary-soft);
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog .remove-member-button {
+  border-color: var(--bv-danger);
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+:host-context([data-theme='dark']) .confirmation-dialog .remove-member-button:hover,
+:host-context([data-theme='dark']) .confirmation-dialog .remove-member-button:focus-visible {
   background: var(--bv-danger);
   color: var(--bv-on-primary);
 }

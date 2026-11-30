@@ -457,3 +457,110 @@
   color: var(--bv-on-primary);
 }
 
+:host-context([data-theme='dark']) .cycle-create-dialog,
+:host-context([data-theme='dark']) .leave-confirm-dialog {
+  box-shadow: 0 24px 70px var(--bv-shadow);
+}
+
+:host-context([data-theme='dark']) .cycle-create-dialog::backdrop,
+:host-context([data-theme='dark']) .leave-confirm-dialog::backdrop {
+  background: rgb(8 5 14 / 68%);
+}
+
+:host-context([data-theme='dark']) .cycle-form-eyebrow,
+:host-context([data-theme='dark']) .cycle-form-title em,
+:host-context([data-theme='dark']) .cycle-current-card__label,
+:host-context([data-theme='dark']) .leave-dialog-eyebrow {
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .cycle-form-description,
+:host-context([data-theme='dark']) .cycle-current-card__message,
+:host-context([data-theme='dark']) .leave-confirm-dialog > p,
+:host-context([data-theme='dark']) .leave-creator-section > small {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .cycle-current-card,
+:host-context([data-theme='dark']) .cycle-cancel-confirmation,
+:host-context([data-theme='dark']) .leave-creator-section {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .cycle-current-card h3,
+:host-context([data-theme='dark']) .cycle-form-section-title,
+:host-context([data-theme='dark']) .cycle-form-grid label,
+:host-context([data-theme='dark']) .leave-confirm-dialog h2,
+:host-context([data-theme='dark']) .leave-creator-section h3 {
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .cycle-status-pill {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+:host-context([data-theme='dark']) .cycle-form-section-title {
+  border-top-color: var(--bv-border);
+}
+
+:host-context([data-theme='dark']) .cycle-form-grid input,
+:host-context([data-theme='dark']) .cycle-form-grid select,
+:host-context([data-theme='dark']) .leave-creator-search input {
+  border-color: var(--bv-border);
+  background: var(--bv-field);
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .cycle-dialog-close {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .cycle-dialog-close:hover,
+:host-context([data-theme='dark']) .cycle-dialog-close:focus-visible {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+:host-context([data-theme='dark']) .leave-creator-search svg {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .leave-creator-option strong,
+:host-context([data-theme='dark']) .leave-creator-selected strong {
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .leave-creator-option:hover,
+:host-context([data-theme='dark']) .leave-creator-option:focus-visible {
+  border-color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .leave-creator-option.is-selected {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary-soft);
+}
+
+:host-context([data-theme='dark']) .leave-creator-selected {
+  border-color: var(--bv-border);
+  box-shadow: inset 0 0 0 2px var(--bv-surface-soft);
+}
+
+:host-context([data-theme='dark']) .cycle-form-actions .button-outline,
+:host-context([data-theme='dark']) .leave-confirm-actions .button-outline {
+  border-color: var(--bv-border);
+  background: transparent;
+  color: var(--bv-primary-hover);
+}
+
+:host-context([data-theme='dark']) .cycle-form-actions .button-outline:hover,
+:host-context([data-theme='dark']) .leave-confirm-actions .button-outline:hover,
+:host-context([data-theme='dark']) .cycle-form-actions .button-outline:focus-visible,
+:host-context([data-theme='dark']) .leave-confirm-actions .button-outline:focus-visible {
+  background: var(--bv-primary-soft);
+}
+

@@ -49,134 +49,157 @@
         </a>
       </section>
 
-      <section class="reading-groups" aria-label="Grupos de lectura">
-        <article class="groups-card">
-          <svg
-            class="groups-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path
-              d="M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7 13v-3a7 7 0 0 0-14 0v3Zm1-16a3 3 0 0 1 0 6m2 10v-3a7 7 0 0 0-2-5"
-            />
-          </svg>
-          <p class="eyebrow">TUS GRUPOS DE LECTURA</p>
+      <section class="dashboard-groups" aria-label="Tus grupos de lectura">
+        <div class="dashboard-groups__heading">
+          <div>
+            <p class="eyebrow">LECTURAS COMPARTIDAS</p>
 
-          @if (isLoadingGroups) {
-            <h2>Cargando tus grupos...</h2>
-          } @else if (groupsError) {
-            <p role="alert">{{ groupsError }}</p>
-          } @else {
             <h2>
-              Participás en {{ groupCount }}
-              {{ groupCount === 1 ? 'grupo' : 'grupos' }}.
+              Tus grupos
+              @if (!isLoadingGroups && !groupsError) {
+                <span>{{ groupCount }}</span>
+              }
             </h2>
+          </div>
 
-            @if (featuredGroup; as group) {
-              <div class="current-group">
-                @if (groupBook; as book) {
-                  <div
-                    class="reading-cover reading-cover--book"
-                    role="img"
-                    [attr.aria-label]="'Portada de ' + book.title"
-                  >
-                    <span class="reading-cover-symbol" aria-hidden="true">✧</span>
-                    <h3>{{ book.title }}</h3>
-                    <small>Lectura compartida</small>
+          <a class="dashboard-groups__all" routerLink="/groups">
+            Ver todos <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        @if (isLoadingGroups) {
+          <p class="dashboard-groups__message">Cargando tus grupos...</p>
+        } @else if (groupsError) {
+          <p class="dashboard-groups__message" role="alert">{{ groupsError }}</p>
+        } @else if (groupCards.length === 0) {
+          <div class="dashboard-groups__empty">
+            <h3>Todavía no participás en grupos de lectura.</h3>
+            <p>Encontrá un grupo y compartí tu próxima lectura.</p>
+            <a [routerLink]="['/groups']">Explorar grupos →</a>
+          </div>
+        } @else {
+          <div class="dashboard-groups__grid">
+            @for (card of groupCards; track card.group.idExternal) {
+              <article class="dashboard-group-card">
+                <div
+                  class="dashboard-group-card__cover"
+                  [attr.data-color]="coverPaletteIndex(card.group.idExternal)"
+                  role="img"
+                  [attr.aria-label]="
+                    card.title ? 'Portada de ' + card.title : 'Lectura por definir'
+                  "
+                >
+                  @if (card.coverUrl && card.title) {
+                    <img
+                      class="dashboard-group-card__cover-image"
+                      [src]="card.coverUrl"
+                      [alt]="'Portada de ' + card.title"
+                      loading="lazy"
+                    />
+                  } @else if (card.title) {
+                    <span class="dashboard-group-card__cover-author">BOOKVERSE</span>
+                    <span class="dashboard-group-card__cover-title">{{ card.title }}</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  } @else if (card.cycle) {
+                    <span class="dashboard-group-card__cover-title">Portada no disponible</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  } @else {
+                    <span class="dashboard-group-card__cover-title">Lectura por definir</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  }
+                </div>
+
+                <div class="dashboard-group-card__body">
+                  <div class="dashboard-group-card__topline">
+                    <h3>{{ card.group.name }}</h3>
+                    @if (card.cycle) {
+                      <span class="dashboard-group-card__status">
+                        {{ card.cycle.status === 'ACTIVE' ? 'En curso' : 'Planificada' }}
+                      </span>
+                    }
                   </div>
 
-                  <p>
-                    En <strong>{{ group.name }}</strong> están leyendo
-                    <strong>{{ book.title }}</strong>.
+                  @if (card.cycle && card.title) {
+                    <p class="dashboard-group-card__reading-title">
+                      {{ card.title }}
+                    </p>
+                  } @else if (card.cycle) {
+                    <p class="dashboard-group-card__reading-title">
+                      Lectura compartida
+                    </p>
+                  }
+
+                  <p class="dashboard-group-card__members">
+                    {{ card.memberCount }}
+                    {{ card.memberCount === 1 ? 'miembro' : 'miembros' }}
                   </p>
-                } @else if (groupStory; as story) {
-                  <div
-                    class="reading-cover reading-cover--story"
-                    role="img"
-                    [attr.aria-label]="'Portada de ' + story.title"
+
+                  @if (!card.cycle) {
+                    <p class="dashboard-group-card__prompt">
+                      Todavía no eligieron una lectura. Entrá al grupo para proponer
+                      la próxima.
+                    </p>
+                  } @else if (card.cycle.status === 'PLANNED') {
+                    <p class="dashboard-group-card__prompt">
+                      La lectura está planificada. La meta se podrá definir cuando
+                      comience.
+                    </p>
+                  } @else if (card.activeGoal; as goal) {
+                    @if (card.progress) {
+                      <div
+                        class="dashboard-group-card__progress"
+                        role="progressbar"
+                        aria-label="Meta grupal completada"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="goalCompletionPercent(card)"
+                      >
+                        <span
+                          [style.width.%]="goalCompletionPercent(card)"
+                        ></span>
+                      </div>
+
+                      <div class="dashboard-group-card__progress-caption">
+                        <span>Progreso hacia la meta</span>
+                        <strong>
+                          {{ goalCompletionPercent(card) | number: '1.0-0' }} %
+                        </strong>
+                      </div>
+
+                      <p class="dashboard-group-card__deadline">
+                        Fecha objetivo:
+                        {{ goal.targetDate | date: 'dd/MM/yyyy' }}
+                      </p>
+                    } @else {
+                      <p class="dashboard-group-card__prompt">
+                        La meta está establecida, pero no hay datos de progreso
+                        disponibles.
+                      </p>
+                    }
+                  } @else {
+                    <p class="dashboard-group-card__prompt">
+                      Esta lectura todavía no tiene una meta. Entrá al grupo para
+                      conversar sobre el próximo objetivo.
+                    </p>
+                  }
+
+                  <a
+                    class="dashboard-group-card__link"
+                    [routerLink]="['/groups', card.group.idExternal]"
                   >
-                    <span class="reading-cover-symbol" aria-hidden="true">✧</span>
-                    <h3>{{ story.title }}</h3>
-                    <small>Historia original</small>
-                  </div>
-
-                  <p>
-                    En <strong>{{ group.name }}</strong> están leyendo
-                    <strong>{{ story.title }}</strong>.
-                  </p>
-                }
-              </div>
-
-              <div class="groups-card-footer">
-                <a routerLink="/groups">
-                  Ver todos Mis Grupos <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            } @else {
-              <div class="current-group">
-                <p>Todavía no participás en grupos de lectura.</p>
-              </div>
-
-              <div class="groups-card-footer">
-                <span></span>
-                <a routerLink="/groups">
-                  Explorar grupos <span aria-hidden="true">→</span>
-                </a>
-              </div>
+                    @if (!card.cycle) {
+                      Ir al grupo
+                    } @else if (card.cycle.status === 'PLANNED') {
+                      Ver lectura
+                    } @else {
+                      Ver grupo
+                    }
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
             }
-          }
-        </article>
-
-        @if (featuredGroup; as group) {
-          <article class="shared-reading-card">
-            <span class="groups-icon" aria-hidden="true">✧</span>
-            <p class="eyebrow">LECTURA COMPARTIDA</p>
-
-            @if (isLoadingGroupData) {
-              <h2>Cargando el progreso del grupo...</h2>
-            } @else if (activeGoal && groupProgress) {
-              <h2>Así avanza {{ group.name }} hacia su meta.</h2>
-
-              <div
-                class="group-progress"
-                role="progressbar"
-                aria-label="Meta grupal completada"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                [attr.aria-valuenow]="goalCompletionPercent"
-              >
-                <span [style.width.%]="goalCompletionPercent"></span>
-              </div>
-
-              <div class="group-progress-caption">
-                <span>
-                  {{
-                    groupProgress.achieved
-                      ? 'Meta grupal completada'
-                      : 'Progreso hacia la meta'
-                  }}
-                </span>
-                <strong>{{ goalCompletionPercent | number: '1.0-0' }} %</strong>
-              </div>
-
-              <p class="group-deadline">
-                Fecha objetivo: {{ activeGoal.targetDate | date: 'dd/MM/yyyy' }}
-              </p>
-            } @else {
-              <h2>No hay datos de progreso disponibles para este grupo.</h2>
-            }
-
-            <div class="groups-card-footer">
-              <a [routerLink]="['/groups', group.idExternal]">
-                Ver Grupo <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </article>
+          </div>
         }
       </section>
     </main>
