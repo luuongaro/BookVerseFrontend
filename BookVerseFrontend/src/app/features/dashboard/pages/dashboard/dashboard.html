@@ -81,27 +81,32 @@
           <div class="dashboard-groups__grid">
             @for (card of groupCards; track card.group.idExternal) {
               <article class="dashboard-group-card">
-                @if (card.coverUrl && card.title) {
-                  <img
-                    class="dashboard-group-card__cover"
-                    [src]="card.coverUrl"
-                    [alt]="'Portada de ' + card.title"
-                    loading="lazy"
-                  />
-                } @else if (card.cycle && card.title) {
-                  <div class="dashboard-group-card__cover-placeholder">
-                    <span aria-hidden="true">✦</span>
-                    <strong>{{ card.title }}</strong>
-                    <small>Historia de BookVerse</small>
-                  </div>
-                } @else {
-                  <div
-                    class="dashboard-group-card__cover-placeholder dashboard-group-card__cover-placeholder--empty"
-                    aria-hidden="true"
-                  >
-                    <span>✦</span>
-                  </div>
-                }
+                <div
+                  class="dashboard-group-card__cover"
+                  role="img"
+                  [attr.aria-label]="
+                    card.title ? 'Portada de ' + card.title : 'Lectura por definir'
+                  "
+                >
+                  @if (card.coverUrl && card.title) {
+                    <img
+                      class="dashboard-group-card__cover-image"
+                      [src]="card.coverUrl"
+                      [alt]="'Portada de ' + card.title"
+                      loading="lazy"
+                    />
+                  } @else if (card.title) {
+                    <span class="dashboard-group-card__cover-author">BOOKVERSE</span>
+                    <span class="dashboard-group-card__cover-title">{{ card.title }}</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  } @else if (card.cycle) {
+                    <span class="dashboard-group-card__cover-title">Portada no disponible</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  } @else {
+                    <span class="dashboard-group-card__cover-title">Lectura por definir</span>
+                    <span class="dashboard-group-card__cover-art" aria-hidden="true">✧</span>
+                  }
+                </div>
 
                 <div class="dashboard-group-card__body">
                   <div class="dashboard-group-card__topline">
