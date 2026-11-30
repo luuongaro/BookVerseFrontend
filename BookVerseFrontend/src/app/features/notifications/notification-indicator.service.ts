@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { API_URL } from '../../core/api/api.config';
@@ -25,6 +25,19 @@ export class NotificationIndicatorService {
     const friendRevision = this.friendRevision;
     const groupRevision = this.groupRevision;
     const chapterRevision = this.chapterRevision;
+    return this.http.get<{ friends: boolean; groups: boolean; chapters: boolean }>(`${API_URL}/notifications/pending`).pipe(
+      tap(pending => {
+        if (this.friendRevision === friendRevision) this.setFriends(Number(pending.friends));
+        if (this.groupRevision === groupRevision) this.setGroups(Number(pending.groups));
+        if (this.chapterRevision === chapterRevision) this.setChapters(Number(pending.chapters));
+      }),
+      catchError(error => error instanceof HttpErrorResponse && error.status === 404
+        ? this.refreshLegacy(userId, friendRevision, groupRevision, chapterRevision)
+        : of(null)),
+    );
+  }
+
+  private refreshLegacy(userId: string, friendRevision: number, groupRevision: number, chapterRevision: number) {
     const chapters = this.http.get<{read: boolean}[]>(`${API_URL}/chapter-notifications`).pipe(
       map(items => items.filter(item => !item.read).length), catchError(() => of(null)),
     );

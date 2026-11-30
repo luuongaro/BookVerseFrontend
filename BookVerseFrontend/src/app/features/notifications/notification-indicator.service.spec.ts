@@ -6,51 +6,42 @@ import { ReadingGroupsService } from '../groups/services/reading-groups.service'
 import { NotificationIndicatorService } from './notification-indicator.service';
 
 describe('Notification indicator', () => {
-  it('shows pending requests and clears after all are answered', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: ReadingGroupsService, useValue: { getCreatedByUser: () => of([{ idExternal: 'group' }]) } },
-    ] });
-    const service = TestBed.inject(NotificationIndicatorService);
-    const http = TestBed.inject(HttpTestingController);
-    service.refresh('user').subscribe();
-    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
-    http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{ id: 'friend' }]);
-    http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
-    http.expectOne(req => req.url.endsWith('/reading-groups/group/membership-requests/pending')).flush([{ id: 'group-request' }]);
-    expect(service.hasPending()).toBe(true);
-    service.setFriends(0);
-    expect(service.hasPending()).toBe(true);
-    service.setGroups(0);
-    expect(service.hasPending()).toBe(false);
-    http.verify();
-  });
-  it('does not overwrite newer state with an older refresh response', () => {
+  let service: NotificationIndicatorService;
+  let http: HttpTestingController;
+  beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
       { provide: ReadingGroupsService, useValue: { getCreatedByUser: () => of([]) } },
     ] });
-    const service = TestBed.inject(NotificationIndicatorService);
-    const http = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(NotificationIndicatorService);
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it.each(['friends', 'groups', 'chapters'] as const)('shows pending %s using only the summary request', kind => {
+    service.refresh('user').subscribe();
+    http.expectOne(req => req.url.endsWith('/notifications/pending')).flush({friends: false, groups: false, chapters: false, [kind]: true});
+    expect(service.hasPending()).toBe(true);
+    service.reset();
+    expect(service.hasPending()).toBe(false);
+  });
+  it('does not overwrite newer state with an older response', () => {
     service.refresh('user').subscribe();
     service.setFriends(0);
-    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
-    http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{ id: 'old' }]);
-    http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
+    http.expectOne(req => req.url.endsWith('/notifications/pending')).flush({friends: true, groups: false, chapters: false});
     expect(service.hasPending()).toBe(false);
-    http.verify();
   });
-  it('shows the indicator for an unread chapter and clears it after reading', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: ReadingGroupsService, useValue: { getCreatedByUser: () => of([]) } },
-    ] });
-    const service = TestBed.inject(NotificationIndicatorService);
-    const http = TestBed.inject(HttpTestingController);
+  it('keeps known state when the server fails', () => {
+    service.setGroups(1);
     service.refresh('user').subscribe();
-    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([{read: false}, {read: true}]);
-    http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([]);
+    http.expectOne(req => req.url.endsWith('/notifications/pending')).flush('error', {status: 500, statusText: 'Server error'});
+    expect(service.hasPending()).toBe(true);
+  });
+  it('uses the old endpoints if the backend has not been updated yet', () => {
+    service.refresh('user').subscribe();
+    http.expectOne(req => req.url.endsWith('/notifications/pending')).flush('', {status: 404, statusText: 'Not found'});
+    http.expectOne(req => req.url.endsWith('/chapter-notifications')).flush([]);
+    http.expectOne(req => req.url.endsWith('/friendships/requests')).flush([{id: 'friend'}]);
     http.expectOne(req => req.url.endsWith('/membership-invitations/me')).flush([]);
     expect(service.hasPending()).toBe(true);
-    service.setChapters(0);
-    expect(service.hasPending()).toBe(false);
-    http.verify();
   });
 });
