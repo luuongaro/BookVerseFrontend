@@ -1,0 +1,49 @@
+<main class="reading">
+  <p class="eyebrow">TU RECORRIDO LECTOR</p>
+  <h1>Tu año en lecturas.</h1>
+  <p class="intro">Cada lectura suma una historia a tu recorrido.</p>
+  <nav class="tabs" aria-label="Secciones de lecturas">
+    <button type="button" [class.active]="tab() === 'goal'" [attr.aria-current]="tab() === 'goal' ? 'page' : null" (click)="selectTab('goal')">Meta anual</button>
+    <button type="button" [class.active]="tab() === 'recap'" [attr.aria-current]="tab() === 'recap' ? 'page' : null" (click)="selectTab('recap')">Resumen mensual</button>
+    <button type="button" [class.active]="tab() === 'streak'" [attr.aria-current]="tab() === 'streak' ? 'page' : null" (click)="selectTab('streak')">Rachas</button>
+    <button type="button" [class.active]="tab() === 'challenges'" [attr.aria-current]="tab() === 'challenges' ? 'page' : null" (click)="selectTab('challenges')">Desafíos</button>
+  </nav>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (loadFailed()) { <button class="secondary" type="button" (click)="selectTab(tab())">Reintentar</button> }
+  @if (loading()) { <p role="status">Cargando tu recorrido…</p> }
+  @if (!loading() && !loadFailed() && tab() === 'goal') {
+    <section class="card">
+      <p class="eyebrow">META DE LECTURA {{ year }}</p>
+      @if (goal(); as goal) {
+        <h2><span class="number">{{ goal.completedBooks }}</span> / {{ goal.targetBooks }} libros</h2>
+        <progress [value]="goal.percentage" max="100" aria-label="Progreso de la meta anual"></progress>
+        <div class="details"><span>{{ goal.percentage | number:'1.0-1' }}% completado</span><span>{{ goal.remainingBooks }} por leer</span></div>
+        @if (goal.differenceFromExpected > 0) { <p>Vas {{ goal.differenceFromExpected }} por delante de tu ritmo.</p> }
+        @else if (goal.differenceFromExpected < 0) { <p>Vas {{ -goal.differenceFromExpected }} por detrás de tu ritmo.</p> }
+        @else { <p>Vas al ritmo de tu meta.</p> }
+        @if (!editing()) { <button class="secondary" type="button" (click)="editing.set(true)">Editar meta</button> }
+      } @else { <h2>Una meta para tus lecturas</h2><p>Elegí cuántos libros te gustaría leer este año.</p> }
+      @if (!goal() || editing()) {
+        <form [formGroup]="goalForm" (ngSubmit)="saveGoal()" class="form-inline">
+          <label>Cantidad de libros <input type="number" min="1" step="1" formControlName="targetBooks"></label>
+          <button class="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar meta' }}</button>
+          @if (goal()) { <button class="secondary" type="button" (click)="editing.set(false)">Cancelar</button> }
+          @if (goalForm.invalid && goalForm.touched) { <p class="error">Ingresá una cantidad entera mayor que cero.</p> }
+        </form>
+      }
+    </section>
+  }
+  @if (!loading() && !loadFailed() && tab() === 'recap') {
+    <section class="card"><div class="section-heading"><div><p class="eyebrow">TUS LECTURAS</p><h2>Resumen mensual</h2></div><div class="selectors"><label>Mes <select [value]="selectedMonth()" (change)="changeMonth($event)">@for (month of months; track month; let i = $index) { <option [value]="i + 1">{{ month }}</option> }</select></label><label>Año <input type="number" min="2026" max="2100" [value]="selectedYear()" (change)="changeYear($event)"></label></div></div>
+      @if (recap(); as recap) { <p><span class="number">{{ recap.completedBooks }}</span> {{ recap.completedBooks === 1 ? 'libro finalizado' : 'libros finalizados' }}</p>@if (recap.books.content.length) { <ul class="book-list">@for (book of recap.books.content; track book.idExternal) { <li><strong>{{ book.title }}</strong><span>{{ book.authors?.join(', ') || '' }}</span></li> }</ul> @if (recap.books.totalPages > 1) { <div class="details"><button class="secondary" type="button" [disabled]="recap.books.first" (click)="changeRecapPage(recap.books.number - 1)">Anterior</button><span>Página {{ recap.books.number + 1 }} de {{ recap.books.totalPages }}</span><button class="secondary" type="button" [disabled]="recap.books.last" (click)="changeRecapPage(recap.books.number + 1)">Siguiente</button></div> } } @else { <p class="muted">Todavía no registraste libros finalizados este mes.</p> } }
+    </section>
+  }
+  @if (!loading() && !loadFailed() && tab() === 'streak') { @if (streak(); as streak) { <section class="card"><p class="eyebrow">UN DÍA A LA VEZ</p><h2>Tu racha lectora</h2><p class="muted">Los días se cuentan cuando registrás avances en tus lecturas.</p><div class="stats"><div><strong>{{ streak.currentStreak }}</strong><span>Días de racha actual</span></div><div><strong>{{ streak.longestStreak }}</strong><span>Tu mejor racha</span></div><div><strong>{{ streak.totalActiveDays }}</strong><span>Días de lectura</span></div></div>@if (streak.lastActivityDate) { <p class="muted">Última actividad: {{ streak.lastActivityDate | date:'dd/MM/yyyy' }}</p> } @else { <p class="muted">Tu recorrido lector está por comenzar.</p> }</section> } }
+  @if (!loading() && !loadFailed() && tab() === 'challenges') {
+    <section class="card"><div class="section-heading"><div><p class="eyebrow">LEÉ A TU MANERA</p><h2>Tus desafíos</h2></div><button class="primary" type="button" (click)="creatingChallenge.set(!creatingChallenge())">{{ creatingChallenge() ? 'Cerrar' : 'Crear desafío' }}</button></div>
+      @if (creatingChallenge()) { <form [formGroup]="challengeForm" (ngSubmit)="saveChallenge()" class="challenge-form"><label>Nombre <input formControlName="title" maxlength="100"></label><label>Descripción (opcional) <input formControlName="description" maxlength="500"></label><label>Tipo <select formControlName="challengeType"><option value="BOOKVERSE_STORIES">Historias de BookVerse</option><option value="STORY_GENRE">Género de historias</option><option value="BOOK_CATEGORY">Categoría de libros</option></select></label>@if (challengeForm.controls.challengeType.value !== 'BOOKVERSE_STORIES') { <label>Temática <input formControlName="theme" maxlength="80" placeholder="Por ejemplo, Fantasía"></label> }<label>Cantidad <input type="number" min="1" step="1" formControlName="target"></label><label>Desde <input type="date" formControlName="startDate"></label><label>Hasta <input type="date" formControlName="endDate"></label><button class="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar desafío' }}</button></form> }
+      @if (!challenges().length) { <p class="muted">Todavía no tenés desafíos. Creá uno para empezar.</p> }
+      @for (item of challenges(); track item.idExternal) { <article class="challenge"><div class="section-heading"><div><h3>{{ item.title }}</h3>@if (item.description) {<p>{{ item.description }}</p>}<p class="muted">{{ item.startDate | date:'dd/MM/yyyy' }} – {{ item.endDate | date:'dd/MM/yyyy' }} @if (item.theme) { · {{ item.theme }} }</p></div><button class="secondary" type="button" [disabled]="saving()" (click)="deleteChallenge(item)">Eliminar</button></div><progress [value]="item.percentage" max="100" [attr.aria-label]="'Progreso de ' + item.title"></progress><div class="details"><span>{{ item.completed }} / {{ item.target }}</span><span>{{ item.completedChallenge ? '¡Desafío completado!' : item.remaining + ' por completar' }}</span></div></article> }
+    </section>
+  }
+</main>

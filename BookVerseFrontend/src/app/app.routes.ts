@@ -43,6 +43,7 @@ export const routes: Routes = [
       { path: 'users/:id/library', loadComponent: () => import('./features/library/pages/reader-library/reader-library').then((m) => m.ReaderLibrary) },
       { path: 'users/:id', loadComponent: () => import('./features/profile/pages/public-profile/public-profile').then((m) => m.PublicProfile) },
       { path: 'library', component: MyLibrary },
+      { path: 'reading-goals', loadComponent: () => import('./features/reading-goals/reading-goals').then(m => m.ReadingGoals) },
       {
         path: 'writer',
         loadChildren: () => import('./features/stories/writer.routes').then((m) => m.writerRoutes),
