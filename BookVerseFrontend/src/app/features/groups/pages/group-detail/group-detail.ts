@@ -51,6 +51,7 @@ import { TokenService } from '../../../../core/services/token.service';
 
 import { StoryDetailResponse } from '../../../stories/models/story-detail-response';
 import { StoryService } from '../../../stories/services/story.services';
+import { getCoverPaletteIndex } from '../../../../shared/utils/cover-palette';
 
 type CycleWorkType = 'book' | 'story';
 
@@ -97,6 +98,11 @@ export class GroupDetail implements OnInit {
 
   group: ReadingGroup | null = null;
   currentCycle: GroupReadingCycle | null = null;
+
+  get coverPaletteIndex(): number {
+    return this.group ? getCoverPaletteIndex(this.group.idExternal) : 0;
+  }
+
   showNewCycleForm = false;
   showCancelCycleConfirmation = false;
   cycleWorkType: CycleWorkType = 'book';

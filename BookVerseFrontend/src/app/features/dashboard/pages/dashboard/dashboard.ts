@@ -17,6 +17,7 @@ import { GroupMembersService } from '../../../groups/services/group-members.serv
 import { ReadingGroupsService } from '../../../groups/services/reading-groups.service';
 import { UserService } from '../../../profile/services/user.service';
 import { StoryService } from '../../../stories/services/story.services';
+import { getCoverPaletteIndex } from '../../../../shared/utils/cover-palette';
 
 interface DashboardGroupCard {
   group: ReadingGroup;
@@ -50,6 +51,10 @@ export class Dashboard implements OnInit {
 
   get groupCount(): number {
     return this.groupCards.length;
+  }
+
+  coverPaletteIndex(groupId: string): number {
+    return getCoverPaletteIndex(groupId);
   }
 
   goalCompletionPercent(card: DashboardGroupCard): number {

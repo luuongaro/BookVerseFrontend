@@ -83,6 +83,7 @@
               <article class="dashboard-group-card">
                 <div
                   class="dashboard-group-card__cover"
+                  [attr.data-color]="coverPaletteIndex(card.group.idExternal)"
                   role="img"
                   [attr.aria-label]="
                     card.title ? 'Portada de ' + card.title : 'Lectura por definir'

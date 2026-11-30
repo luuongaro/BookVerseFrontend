@@ -149,7 +149,7 @@
   display: inline;
   border-radius: 0;
   background: transparent;
-  color: var(--lavender);
+  color: currentColor;
   font-size: 26px;
   line-height: 1;
   box-shadow: none;
@@ -1253,7 +1253,7 @@
   }
 
   .cover-art {
-    color: var(--lavender);
+    color: currentColor;
     font-size: 18px;
   }
 

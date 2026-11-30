@@ -57,3 +57,27 @@ body {
     background-color 180ms ease,
     color 180ms ease;
 }
+
+.dashboard-group-card__cover[data-color="0"],
+.group-heading .book-cover[data-color="0"] {
+  background: linear-gradient(135deg, #d5c8eb, #baa4d8);
+  color: #51406e;
+}
+
+.dashboard-group-card__cover[data-color="1"],
+.group-heading .book-cover[data-color="1"] {
+  background: linear-gradient(135deg, #e5d5c2, #cdb393);
+  color: #6a5039;
+}
+
+.dashboard-group-card__cover[data-color="2"],
+.group-heading .book-cover[data-color="2"] {
+  background: linear-gradient(135deg, #d5dfd2, #acc0af);
+  color: #405c4b;
+}
+
+.dashboard-group-card__cover[data-color="3"],
+.group-heading .book-cover[data-color="3"] {
+  background: linear-gradient(135deg, #e6ced8, #ccabbf);
+  color: #724c64;
+}

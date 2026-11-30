@@ -1376,7 +1376,7 @@
 }
 
 .dashboard-group-card__cover-art {
-  color: var(--lavender);
+  color: currentColor;
   font-size: 26px;
   line-height: 1;
 }
