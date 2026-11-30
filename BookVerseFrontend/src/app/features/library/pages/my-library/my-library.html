@@ -33,7 +33,6 @@
         >
           <option value="all">Todas mis lecturas</option>
           <option value="WANT_TO_READ">Quiero leer</option>
-          <option value="ONGOING">En curso</option>
           <option value="IN_PROGRESS">Leyendo</option>
           <option value="FINISHED">Finalizados</option>
           <option value="RE_READING">Releyendo</option>
@@ -60,16 +59,6 @@
       </div>
     }
     <p class="save-confirmation" role="status" aria-live="polite">{{ confirmation() }}</p>
-    @if (unavailableCount()) {
-      <p class="state" role="status">
-        {{ unavailableCount() }} obras guardadas ya no están disponibles en el catálogo.
-      </p>
-    }
-    @if (restrictedCount()) {
-      <p class="state" role="status">
-        {{ restrictedCount() }} historias no están disponibles con tu acceso actual.
-      </p>
-    }
     <section class="library-section" aria-labelledby="library-books-heading">
       <h2 id="library-books-heading">Libros</h2>
       <section class="shelf-room book-shelf-room" aria-label="Mi estantería de libros guardados">
