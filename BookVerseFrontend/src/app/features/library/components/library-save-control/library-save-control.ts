@@ -126,7 +126,8 @@ export class LibrarySaveControl {
 
         if (
           this.kind() === 'story' &&
-          this.selection() === 'IN_PROGRESS' &&
+          (this.selection() === 'IN_PROGRESS' ||
+            this.selection() === 'RE_READING') &&
           isFreeStoryLimitError(error)
         ) {
           this.saveError.set('');

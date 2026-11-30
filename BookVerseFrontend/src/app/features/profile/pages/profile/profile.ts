@@ -45,6 +45,10 @@ import { UserService } from '../../services/user.service';
 import { SendTip } from '../../../tips/components/send-tip/send-tip';
 import { ProfileBadge } from '../../components/profile-badge/profile-badge';
 import { FriendAction } from '../../components/friend-action/friend-action';
+import {
+  SubscriptionService,
+  SubscriptionResponse,
+} from '../../../subscriptions/services/subscription.service';
 
 interface CreatorTransferOption {
   groupId: string;
@@ -73,11 +77,13 @@ export class Profile implements OnInit {
   private readonly groupsService = inject(ReadingGroupsService);
   private readonly membersService = inject(GroupMembersService);
   private readonly storyService = inject(StoryService);
+  private readonly subscriptionService = inject(SubscriptionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload = new Subject<void>();
   private activityRequest?: Subscription;
   private appearanceRequest?: Subscription;
   private groupRequest?: Subscription;
+  private subscriptionRequest?: Subscription;
   private savedCoverIndex = 0;
   private savedAvatarIndex: number | null = null;
   readonly viewedUser = signal<UserProfile | null>(null);
@@ -123,6 +129,19 @@ export class Profile implements OnInit {
   readonly loadingOwnStories = signal(false);
   readonly ownStoriesError = signal('');
   readonly openCreatorListGroupId = signal<string | null>(null);
+  readonly currentSubscription = signal<SubscriptionResponse | null>(null);
+  readonly subscriptionLoading = signal(false);
+  readonly subscriptionError = signal('');
+  readonly subscriptionMenuOpen = signal(false);
+  readonly isOpeningPremiumCheckout = signal(false);
+  readonly premiumCheckoutError = signal('');
+  readonly showDowngradeConfirmation = signal(false);
+  readonly isDowngrading = signal(false);
+  readonly downgradeError = signal('');
+  readonly synchronizingSubscription = signal(false);
+  readonly subscriptionReturnMessage = signal('');
+  readonly subscriptionReturnError = signal('');
+  private subscriptionReturnHandled = false;
   private pendingDeactivationRequest: AccountDeactivationRequest | null = null;
   selectedGroupId = '';
   readonly covers = PROFILE_COVERS;
@@ -131,6 +150,8 @@ export class Profile implements OnInit {
   selectedAvatarIndex: number | null = null;
   @ViewChild('coverPicker') coverPicker?: ElementRef<HTMLDialogElement>;
   @ViewChild('avatarPicker') avatarPicker?: ElementRef<HTMLDialogElement>;
+  @ViewChild('subscriptionDialog')
+  subscriptionDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild('settingsDialog')
   settingsDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild('deactivationDialog')
@@ -170,12 +191,45 @@ export class Profile implements OnInit {
     return profileAvatar(this.selectedAvatarIndex);
   }
   ngOnInit(): void {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const isReturningFromCheckout =
+          params.get('subscription_return') === 'true' ||
+          sessionStorage.getItem('bookverse.pending-premium-return') === 'true';
+
+        if (!isReturningFromCheckout || this.subscriptionReturnHandled) {
+          return;
+        }
+
+        const providerStatus = (
+          params.get('collection_status') ??
+          params.get('preapproval_status') ??
+          params.get('status') ??
+          ''
+        ).toLowerCase();
+
+        const showReturnFeedback = ['approved', 'authorized'].includes(providerStatus);
+
+        this.subscriptionReturnHandled = true;
+        sessionStorage.removeItem('bookverse.pending-premium-return');
+        this.synchronizeReturnedSubscription(showReturnFeedback);
+
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { subscription_return: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+      });
+
     combineLatest([this.route.paramMap, this.reload.pipe(startWith(undefined))])
       .pipe(
         switchMap(([params]) => {
           this.activityRequest?.unsubscribe();
           this.appearanceRequest?.unsubscribe();
           this.groupRequest?.unsubscribe();
+          this.subscriptionRequest?.unsubscribe();
           this.viewedUser.set(null);
           this.isPublicView.set(params.has('id'));
           this.loading.set(true);
@@ -183,6 +237,9 @@ export class Profile implements OnInit {
           this.activityError.set('');
           this.coverError.set('');
           this.avatarError.set('');
+          this.currentSubscription.set(null);
+          this.subscriptionLoading.set(false);
+          this.subscriptionError.set('');
           this.selectedCoverIndex = this.savedCoverIndex = 0;
           this.selectedAvatarIndex = this.savedAvatarIndex = null;
           this.readingCounts.set({ wantToRead: '…', inProgress: '…', finished: '…' });
@@ -201,11 +258,13 @@ export class Profile implements OnInit {
             this.error.set('Volvé a iniciar sesión para ver tu perfil.');
             return EMPTY;
           }
-          if (!this.isPublicView())
+          if (!this.isPublicView()) {
             this.users
               .loadCurrentUser()
               .pipe(takeUntilDestroyed(this.destroyRef))
               .subscribe({ error: () => undefined });
+            this.loadMySubscription();
+          }
           return this.users.getProfile(id).pipe(
             catchError((error: HttpErrorResponse) => {
               this.loading.set(false);
@@ -227,8 +286,184 @@ export class Profile implements OnInit {
         this.loadAppearance();
       });
   }
+
+  private loadMySubscription(): void {
+    this.subscriptionLoading.set(true);
+    this.subscriptionError.set('');
+
+    this.subscriptionRequest = this.subscriptionService
+      .getMySubscription()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (subscription) => {
+          this.currentSubscription.set(subscription);
+          this.subscriptionLoading.set(false);
+        },
+        error: () => {
+          this.currentSubscription.set(null);
+          this.subscriptionError.set('No pudimos cargar tu plan.');
+          this.subscriptionLoading.set(false);
+        },
+      });
+  }
+
+  synchronizeReturnedSubscription(showFeedback = true): void {
+    this.synchronizingSubscription.set(true);
+    this.subscriptionReturnMessage.set('');
+    this.subscriptionReturnError.set('');
+
+    this.subscriptionService
+      .synchronizePremiumSubscription()
+      .pipe(
+        switchMap((result) =>
+          this.subscriptionService
+            .getMySubscription()
+            .pipe(map((subscription) => ({ result, subscription }))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: ({ result, subscription }) => {
+          this.currentSubscription.set(subscription);
+          this.synchronizingSubscription.set(false);
+
+          if (showFeedback) {
+            if (result.status === 'ACTIVE' && subscription.type === 'PREMIUM') {
+              this.subscriptionReturnMessage.set(
+                'Tu plan Premium ya está activo.',
+              );
+            } else if (result.status === 'PENDING') {
+              this.subscriptionReturnMessage.set(
+                'Mercado Pago todavía está procesando la suscripción. El plan se actualizará cuando se confirme.',
+              );
+            } else {
+              this.subscriptionReturnMessage.set(
+                'La suscripción no se activó. Tu cuenta continúa con el plan Gratis.',
+              );
+            }
+          } else {
+            this.subscriptionReturnMessage.set('');
+            this.subscriptionReturnError.set('');
+          }
+        },
+        error: () => {
+          this.synchronizingSubscription.set(false);
+          this.subscriptionReturnError.set(
+            showFeedback
+              ? 'No pudimos sincronizar tu suscripción. Intentá nuevamente.'
+              : '',
+          );
+        },
+      });
+  }
+
   retry(): void {
     this.reload.next();
+  }
+
+  toggleSubscriptionMenu(): void {
+    if (this.subscriptionLoading()) return;
+
+    this.subscriptionMenuOpen.update((open) => !open);
+  }
+
+  openSubscriptionManagement(): void {
+    this.subscriptionMenuOpen.set(false);
+    this.premiumCheckoutError.set('');
+    this.downgradeError.set('');
+    this.showDowngradeConfirmation.set(false);
+    this.subscriptionDialog?.nativeElement.showModal();
+  }
+
+  closeSubscriptionManagement(): void {
+    if (this.isDowngrading()) return;
+
+    this.subscriptionDialog?.nativeElement.close();
+    this.showDowngradeConfirmation.set(false);
+    this.downgradeError.set('');
+    this.premiumCheckoutError.set('');
+  }
+
+  openDowngradeConfirmation(): void {
+    this.downgradeError.set('');
+    this.showDowngradeConfirmation.set(true);
+  }
+
+  backToSubscriptionDetails(): void {
+    if (this.isDowngrading()) return;
+
+    this.downgradeError.set('');
+    this.showDowngradeConfirmation.set(false);
+  }
+
+  confirmDowngradeToFree(): void {
+    if (this.isDowngrading()) return;
+
+    this.isDowngrading.set(true);
+    this.downgradeError.set('');
+
+    this.subscriptionService
+      .downgradeToFree()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (subscription) => {
+          this.currentSubscription.set(subscription);
+          this.isDowngrading.set(false);
+          this.showDowngradeConfirmation.set(false);
+          this.closeSubscriptionManagement();
+        },
+        error: () => {
+          this.isDowngrading.set(false);
+          this.downgradeError.set(
+            'No pudimos cancelar la suscripción. Intentá nuevamente.',
+          );
+        },
+      });
+  }
+
+  upgradeToPremium(): void {
+    if (this.isOpeningPremiumCheckout()) return;
+
+    this.isOpeningPremiumCheckout.set(true);
+    this.premiumCheckoutError.set('');
+
+    this.subscriptionService.upgradeToPremium().subscribe({
+      next: ({ checkoutUrl, status }) => {
+        if (status === 'ACTIVE') {
+          this.subscriptionService.getMySubscription().subscribe({
+            next: (subscription) => {
+              this.currentSubscription.set(subscription);
+              this.isOpeningPremiumCheckout.set(false);
+              this.closeSubscriptionManagement();
+            },
+            error: () => {
+              this.isOpeningPremiumCheckout.set(false);
+              this.premiumCheckoutError.set(
+                'No pudimos actualizar tu plan. Intentá nuevamente.',
+              );
+            },
+          });
+          return;
+        }
+
+        if (!checkoutUrl) {
+          this.isOpeningPremiumCheckout.set(false);
+          this.premiumCheckoutError.set(
+            'No recibimos el enlace de Mercado Pago. Intentá nuevamente.',
+          );
+          return;
+        }
+
+        sessionStorage.setItem('bookverse.pending-premium-return', 'true');
+        window.location.assign(checkoutUrl);
+      },
+      error: () => {
+        this.isOpeningPremiumCheckout.set(false);
+        this.premiumCheckoutError.set(
+          'No pudimos iniciar el cambio de plan. Intentá nuevamente.',
+        );
+      },
+    });
   }
 
   openSettings(): void {

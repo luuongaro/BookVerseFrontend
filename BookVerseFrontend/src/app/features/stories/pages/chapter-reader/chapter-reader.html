@@ -313,4 +313,9 @@
 
 </div>
 
-<app-premium-upgrade-dialog />
+<app-premium-upgrade-dialog
+  [heading]="premiumDialogHeading()"
+  [description]="premiumDialogDescription()"
+  [secondaryLabel]="premiumDialogSecondaryLabel()"
+  (dismissed)="onPremiumDialogDismissed()"
+/>

@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { SubscriptionService } from '../../services/subscription.service';
 
 @Component({
@@ -17,6 +18,7 @@ import { SubscriptionService } from '../../services/subscription.service';
 })
 export class PremiumUpgradeDialog {
   private readonly subscriptionService = inject(SubscriptionService);
+  private readonly router = inject(Router);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   readonly dismissed = output<void>();
@@ -45,7 +47,28 @@ export class PremiumUpgradeDialog {
     this.checkoutError.set('');
 
     this.subscriptionService.upgradeToPremium().subscribe({
-      next: ({ checkoutUrl }) => window.location.assign(checkoutUrl),
+      next: ({ checkoutUrl, status }) => {
+        if (status === 'ACTIVE') {
+          this.isOpeningCheckout.set(false);
+          this.dialog().nativeElement.close();
+
+          void this.router.navigate(['/profile'], {
+            queryParams: { subscription_return: 'true' },
+          });
+          return;
+        }
+
+        if (!checkoutUrl) {
+          this.isOpeningCheckout.set(false);
+          this.checkoutError.set(
+            'No recibimos el enlace de Mercado Pago. Intentá nuevamente.',
+          );
+          return;
+        }
+
+        sessionStorage.setItem('bookverse.pending-premium-return', 'true');
+        window.location.assign(checkoutUrl);
+      },
       error: () => {
         this.isOpeningCheckout.set(false);
         this.checkoutError.set(
