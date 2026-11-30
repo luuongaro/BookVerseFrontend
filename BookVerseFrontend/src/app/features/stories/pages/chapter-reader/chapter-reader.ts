@@ -15,7 +15,8 @@ import {
 
 import {
   ActivatedRoute,
-  RouterModule
+  Router,
+  RouterModule,
 } from '@angular/router';
 
 import { finalize, Subscription } from 'rxjs';
@@ -36,6 +37,7 @@ import { ReadingStatusResponse } from '../../models/reading-status-response';
 import { ReadingStatusService } from '../../services/reading-status.service';
 import {
   isFreeStoryLimitError,
+  isPremiumStoryAccessError,
   isPremiumStoryPlanError,
 } from '../../services/reading-status-errors';
 import { PremiumUpgradeDialog } from '../../../subscriptions/components/premium-upgrade-dialog/premium-upgrade-dialog';
@@ -59,6 +61,7 @@ export class ChapterReader implements OnInit {
   readonly pageTurn = signal<'next' | 'previous' | null>(null);
 
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly writing = this.route.snapshot.data['writing'] === true;
   readonly section = this.writing ? '/writer' : '/stories';
   private readonly destroyRef = inject(DestroyRef);
@@ -95,6 +98,15 @@ export class ChapterReader implements OnInit {
   readonly progressMessage = signal<string | null>(null);
 
   readonly progressError = signal<string | null>(null);
+
+  readonly premiumDialogHeading = signal('¡Tu próxima lectura te espera!');
+  readonly premiumDialogDescription = signal(
+    'Con el plan Gratis podés guardar el progreso de hasta 3 historias activas. Si querés registrar el avance de esta historia también, cambiá a Premium.',
+  );
+  readonly premiumDialogSecondaryLabel = signal(
+    'Seguir leyendo sin guardar el progreso',
+  );
+  private premiumDialogContext: 'story' | 'limit' = 'limit';
 
   readonly previousChapter = computed(() => {
 
@@ -243,9 +255,46 @@ this.userService.loadCurrentUser().subscribe({
         },
         error: error => {
           this.isLoading.set(false);
+
+          if (!this.writing && isPremiumStoryAccessError(error)) {
+            this.errorMessage.set(
+              'Esta historia y sus capítulos están disponibles con Premium.',
+            );
+            this.openPremiumDialog('story');
+            return;
+          }
+
           this.errorMessage.set(apiError(error));
         }
       });
+  }
+
+  private openPremiumDialog(context: 'story' | 'limit'): void {
+    this.premiumDialogContext = context;
+
+    if (context === 'story') {
+      this.premiumDialogHeading.set('Esta historia es Premium');
+      this.premiumDialogDescription.set(
+        'El plan Gratis permite leer historias gratuitas. Para acceder a esta historia y sus capítulos, cambiá a Premium.',
+      );
+      this.premiumDialogSecondaryLabel.set('Volver a historias gratuitas');
+    } else {
+      this.premiumDialogHeading.set('¡Tu próxima lectura te espera!');
+      this.premiumDialogDescription.set(
+        'Con el plan Gratis podés guardar el progreso de hasta 3 historias activas. Si querés registrar el avance de esta historia también, cambiá a Premium.',
+      );
+      this.premiumDialogSecondaryLabel.set(
+        'Seguir leyendo sin guardar el progreso',
+      );
+    }
+
+    this.premiumDialog().open();
+  }
+
+  onPremiumDialogDismissed(): void {
+    if (this.premiumDialogContext === 'story') {
+      void this.router.navigate(['/stories']);
+    }
   }
 
   private recalculatePages(): void {
@@ -459,7 +508,13 @@ private saveReadingProgress(
       error: error => {
         if (isFreeStoryLimitError(error)) {
           this.progressError.set(null);
-          this.premiumDialog().open();
+          this.openPremiumDialog('limit');
+          return;
+        }
+
+        if (isPremiumStoryPlanError(error)) {
+          this.progressError.set(null);
+          this.openPremiumDialog('story');
           return;
         }
 

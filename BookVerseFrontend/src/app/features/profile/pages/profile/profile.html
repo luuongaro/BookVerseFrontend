@@ -224,9 +224,48 @@
                 }
               </div>
 
-              <span class="membership active-state">
-                {{ profile.accountStatus }}
-              </span>
+              <div class="subscription-control">
+                <button
+                  class="membership active-state subscription-trigger"
+                  type="button"
+                  aria-haspopup="dialog"
+                  [attr.aria-expanded]="subscriptionMenuOpen()"
+                  (click)="toggleSubscriptionMenu()"
+                >
+                  @if (subscriptionLoading()) {
+                    CARGANDO…
+                  } @else if (currentSubscription(); as plan) {
+                    {{ plan.type === 'PREMIUM' ? 'PREMIUM' : 'GRATIS' }}
+                  } @else {
+                    PLAN
+                  }
+                </button>
+
+                @if (subscriptionMenuOpen()) {
+                  <section class="subscription-popover" role="dialog" aria-label="Tu suscripción">
+                    <h2>Tu suscripción</h2>
+
+                    @if (currentSubscription(); as plan) {
+                      <p>
+                        Plan actual:
+                        <strong>{{ plan.type === 'PREMIUM' ? 'Premium' : 'Gratis' }}</strong>
+                      </p>
+                    } @else if (subscriptionError()) {
+                      <p class="subscription-popover__error" role="alert">
+                        {{ subscriptionError() }}
+                      </p>
+                    }
+
+                    <button
+                      class="subscription-popover__manage"
+                      type="button"
+                      (click)="openSubscriptionManagement()"
+                    >
+                      Gestionar suscripción <span aria-hidden="true">→</span>
+                    </button>
+                  </section>
+                }
+              </div>
               <span class="membership role-state">
                 {{ roleLabel }}
               </span>
@@ -245,7 +284,242 @@
           </div>
         </section>
 
+        @if (synchronizingSubscription()) {
+          <p class="subscription-feedback" role="status">
+            Verificando el estado de tu suscripción…
+          </p>
+        }
+
+        @if (subscriptionReturnMessage()) {
+          <p class="subscription-feedback" role="status">
+            {{ subscriptionReturnMessage() }}
+          </p>
+        }
+
+        @if (subscriptionReturnError()) {
+          <div class="subscription-feedback subscription-feedback--error" role="alert">
+            <span>{{ subscriptionReturnError() }}</span>
+            <button type="button" (click)="synchronizeReturnedSubscription()">
+              Reintentar
+            </button>
+          </div>
+        }
+
         @if (canEditProfile()) {
+          <dialog
+            #subscriptionDialog
+            class="subscription-dialog"
+            [class.subscription-dialog--comparison]="currentSubscription()?.type === 'PREMIUM'"
+            aria-labelledby="subscription-dialog-title"
+            (cancel)="closeSubscriptionManagement()"
+            (click)="$event.target === $event.currentTarget && closeSubscriptionManagement()"
+          >
+            <header class="subscription-dialog__header">
+              <h2 id="subscription-dialog-title">Gestionar suscripción</h2>
+
+              <button
+                class="subscription-dialog__close"
+                type="button"
+                aria-label="Cerrar"
+                (click)="closeSubscriptionManagement()"
+              >
+                ×
+              </button>
+            </header>
+
+            @if (currentSubscription()?.type === 'FREE') {
+              <section class="subscription-current-plan">
+                <span class="subscription-current-plan__check" aria-hidden="true">✓</span>
+                <div class="subscription-plan-card__content">
+                  <div class="subscription-plan-card__heading">
+                    <h3>Tu plan actual</h3>
+                    <strong class="subscription-plan-card__badge">GRATIS</strong>
+                  </div>
+
+                  <ol class="subscription-plan-benefits">
+                    <li>Podés publicar hasta <strong>5 historias propias</strong>.</li>
+                    <li>
+                      Podés leer historias gratuitas, pero no acceder a historias Premium ni
+                      guardar progreso en ellas.
+                    </li>
+                    <li>
+                      Podés guardar progreso en hasta <strong>3 historias de otros autores</strong>
+                      que estén en estado <em>Leyendo</em> o <em>Releyendo</em>. No cuentan las
+                      historias propias, los libros ni las lecturas <em>Quiero leer</em>,
+                      <em>Finalizadas</em> o <em>Abandonadas</em>.
+                    </li>
+                  </ol>
+                </div>
+              </section>
+
+              <section class="subscription-premium-option" aria-label="Plan Premium">
+                <span class="subscription-premium-option__icon" aria-hidden="true">✧</span>
+                <div class="subscription-plan-card__content">
+                  <h3>Plan Premium</h3>
+
+                  <ol class="subscription-plan-benefits">
+                    <li>
+                      Podés publicar historias gratuitas o Premium,
+                      <strong>sin límite</strong>. También podés cambiar una historia propia de
+                      gratuita a Premium.
+                    </li>
+                    <li>Podés leer historias gratuitas y Premium</li>
+                    <li>
+                      Podés guardar progreso en historias activas de otros autores sin el límite
+                      de 3.
+                    </li>
+                  </ol>
+                </div>
+              </section>
+
+              @if (premiumCheckoutError()) {
+                <p class="subscription-dialog__error" role="alert">
+                  {{ premiumCheckoutError() }}
+                </p>
+              }
+
+              <button
+                class="subscription-dialog__upgrade"
+                type="button"
+                [disabled]="isOpeningPremiumCheckout()"
+                (click)="upgradeToPremium()"
+              >
+                Cambiar a Premium
+              </button>
+
+              <p class="subscription-dialog__note">
+                Al continuar, te redirigiremos a Mercado Pago para completar el cambio de plan.
+              </p>
+            } @else if (currentSubscription()?.type === 'PREMIUM') {
+              @if (showDowngradeConfirmation()) {
+                <section class="subscription-confirmation">
+                  <h3>¿Cancelar y volver a Gratis?</h3>
+
+                  <p>
+                    Si confirmás, cancelaremos tu suscripción en Mercado Pago y tu cuenta
+                    volverá al plan Gratis.
+                  </p>
+
+                  <aside class="subscription-confirmation__impact">
+                    <h4>Si volvés al plan Gratis</h4>
+                    <p>
+                      Las historias propias marcadas como Premium pasan automáticamente a
+                      gratuitas y no se eliminan. Si estabas leyendo una historia Premium, tu
+                      progreso se conserva, pero el acceso queda restringido; puede volver a estar
+                      disponible si recuperás Premium.
+                    </p>
+                  </aside>
+
+                  @if (downgradeError()) {
+                    <p class="subscription-dialog__error" role="alert">
+                      {{ downgradeError() }}
+                    </p>
+                  }
+
+                  <div class="subscription-confirmation__actions">
+                    <button
+                      class="subscription-dialog__cancel"
+                      type="button"
+                      (click)="backToSubscriptionDetails()"
+                      [disabled]="isDowngrading()"
+                    >
+                      Volver
+                    </button>
+
+                    <button
+                      class="subscription-confirmation__confirm"
+                      type="button"
+                      (click)="confirmDowngradeToFree()"
+                      [disabled]="isDowngrading()"
+                    >
+                      {{ isDowngrading() ? 'Procesando…' : 'Sí, cancelar y volver a Gratis' }}
+                    </button>
+                  </div>
+                </section>
+              } @else {
+                <div class="subscription-plan-grid">
+                  <section class="subscription-current-plan subscription-current-plan--premium">
+                    <span class="subscription-current-plan__check" aria-hidden="true">✓</span>
+
+                    <div class="subscription-plan-card__content">
+                      <div class="subscription-plan-card__heading">
+                        <h3>Tu plan actual</h3>
+                        <strong class="subscription-plan-card__badge">PREMIUM</strong>
+                      </div>
+
+                      <ol class="subscription-plan-benefits">
+                        <li>
+                          Podés publicar historias gratuitas o Premium,
+                          <strong>sin límite</strong>. También podés cambiar una historia propia de
+                          gratuita a Premium.
+                        </li>
+                        <li>Podés leer historias gratuitas y Premium</li>
+                        <li>
+                          Podés guardar progreso en historias activas de otros autores sin el
+                          límite de 3.
+                        </li>
+                      </ol>
+                    </div>
+                  </section>
+
+                  <section class="subscription-free-option" aria-label="Plan Gratis">
+                    <span class="subscription-free-option__icon" aria-hidden="true">✧</span>
+
+                    <div class="subscription-plan-card__content">
+                      <h3>Plan Gratis</h3>
+
+                      <ol class="subscription-plan-benefits">
+                        <li>Podés publicar hasta <strong>5 historias propias</strong>.</li>
+                        <li>
+                          Podés leer historias gratuitas, pero no acceder a historias Premium ni
+                          guardar progreso en ellas.
+                        </li>
+                        <li>
+                          Podés guardar progreso en hasta
+                          <strong>3 historias de otros autores</strong> que estén en estado
+                          <em>Leyendo</em> o <em>Releyendo</em>. No cuentan las historias propias,
+                          los libros ni las lecturas <em>Quiero leer</em>,
+                          <em>Finalizadas</em> o <em>Abandonadas</em>.
+                        </li>
+                      </ol>
+                    </div>
+                  </section>
+                </div>
+
+                <aside class="subscription-downgrade-info">
+                  <h3>Si volvés al plan Gratis</h3>
+                  <p>
+                    Las historias propias marcadas como Premium pasan automáticamente a
+                    gratuitas y no se eliminan. Si estabas leyendo una historia Premium, tu
+                    progreso se conserva, pero el acceso queda restringido; puede volver a estar
+                    disponible si recuperás Premium.
+                  </p>
+                </aside>
+
+                <button
+                  class="subscription-dialog__cancel-plan"
+                  type="button"
+                  (click)="openDowngradeConfirmation()"
+                >
+                  Cancelar y volver a Gratis
+                </button>
+              }
+            } @else {
+              <p class="subscription-dialog__note" role="status">
+                Estamos cargando los datos de tu plan…
+              </p>
+            }
+
+            <button
+              class="subscription-dialog__cancel"
+              type="button"
+              (click)="closeSubscriptionManagement()"
+              [disabled]="isOpeningPremiumCheckout()"
+            >
+              Ahora no
+            </button>
+          </dialog>
+
           <dialog
             #settingsDialog
             class="profile-settings-dialog"

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { UserService } from './features/profile/services/user.service';
 
 type BookVerseTheme = 'light' | 'dark';
@@ -12,6 +12,7 @@ type BookVerseTheme = 'light' | 'dark';
 })
 export class App implements OnInit {
   private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
   protected readonly title = signal('BookVerseFrontend');
   readonly theme = signal<BookVerseTheme>('light');
@@ -19,6 +20,15 @@ export class App implements OnInit {
   ngOnInit(): void {
     const savedTheme = localStorage.getItem('bookverse-theme');
     this.applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+    const returnedFromPremiumCheckout =
+      sessionStorage.getItem('bookverse.pending-premium-return') === 'true';
+
+    if (returnedFromPremiumCheckout) {
+      void this.router.navigate(['/profile'], {
+        queryParams: { subscription_return: 'true' },
+      });
+    }
 
     this.userService.loadCurrentUser().subscribe({
       error: () => this.userService.clearCurrentUser(),

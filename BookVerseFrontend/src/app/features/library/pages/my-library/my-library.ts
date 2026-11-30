@@ -447,12 +447,7 @@ export class MyLibrary implements OnInit {
         error: (error) => {
           this.saving.set(false);
 
-          const isReactivatingAbandonedStory =
-            'story' in entry &&
-            entry.reading.status === 'ABANDONED' &&
-            this.draftStatus() === 'IN_PROGRESS';
-
-          if (isReactivatingAbandonedStory && isFreeStoryLimitError(error)) {
+          if ('story' in entry && isFreeStoryLimitError(error)) {
             this.saveError.set('');
             this.premiumDialog().open();
             return;

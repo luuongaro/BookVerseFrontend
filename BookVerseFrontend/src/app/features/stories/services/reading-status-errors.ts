@@ -22,7 +22,9 @@ export function isPremiumStoryAccessError(error: unknown): boolean {
   return (
     error instanceof HttpErrorResponse &&
     error.status === 403 &&
-    error.error?.message ===
-      'You need a premium subscription to access this story'
+    [
+      'You need a premium subscription to access this story',
+      'You need a PREMIUM subscription to read this story',
+    ].includes(error.error?.message)
   );
 }
