@@ -131,21 +131,33 @@ export class Dashboard implements OnInit {
             ),
           );
         }),
-        switchMap((groups) => {
-          if (groups.length === 0) {
-            return of([] as DashboardGroupCard[]);
-          }
-
-          return forkJoin(
-            groups.map((group) => this.loadDashboardGroupCard(group)),
-          );
-        }),
       )
       .subscribe({
-        next: (cards) => {
-          this.groupCards = cards;
+        next: (groups) => {
+          this.groupCards = groups.map((group) =>
+            this.createInitialGroupCard(group),
+          );
           this.isLoadingGroups = false;
           this.changeDetector.markForCheck();
+
+          groups.forEach((group) => {
+            this.loadDashboardGroupCard(group).subscribe({
+              next: (card) => {
+                this.groupCards = this.groupCards.map((currentCard) =>
+                  currentCard.group.idExternal === group.idExternal
+                    ? card
+                    : currentCard,
+                );
+                this.changeDetector.markForCheck();
+              },
+              error: (error: unknown) => {
+                console.error(
+                  `Error al cargar la tarjeta del grupo ${group.idExternal}:`,
+                  error,
+                );
+              },
+            });
+          });
         },
         error: (error: unknown) => {
           console.error('Error al cargar los grupos del usuario:', error);
@@ -154,6 +166,18 @@ export class Dashboard implements OnInit {
           this.changeDetector.markForCheck();
         },
       });
+  }
+
+  private createInitialGroupCard(group: ReadingGroup): DashboardGroupCard {
+    return {
+      group,
+      memberCount: 0,
+      cycle: null,
+      title: null,
+      coverUrl: null,
+      activeGoal: null,
+      progress: null,
+    };
   }
 
   private loadDashboardGroupCard(group: ReadingGroup) {
