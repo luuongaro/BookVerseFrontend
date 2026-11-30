@@ -4,7 +4,6 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
-import { Book } from '../../../books/models/book.model';
 import { BooksService } from '../../../books/services/books.service';
 import { GroupGoal } from '../../../groups/models/group-goal.model';
 import { GroupGoalsService } from '../../../groups/services/group-goals.service';
@@ -17,8 +16,17 @@ import {
 import { GroupMembersService } from '../../../groups/services/group-members.service';
 import { ReadingGroupsService } from '../../../groups/services/reading-groups.service';
 import { UserService } from '../../../profile/services/user.service';
-import { StoryDetailResponse } from '../../../stories/models/story-detail-response';
 import { StoryService } from '../../../stories/services/story.services';
+
+interface DashboardGroupCard {
+  group: ReadingGroup;
+  memberCount: number;
+  cycle: GroupReadingCycle | null;
+  title: string | null;
+  coverUrl: string | null;
+  activeGoal: GroupGoal | null;
+  progress: GroupProgress | null;
+}
 
 @Component({
   imports: [UserAvatar, DatePipe, DecimalPipe, RouterLink],
@@ -36,37 +44,35 @@ export class Dashboard implements OnInit {
   private readonly storyService = inject(StoryService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  groups: ReadingGroup[] = [];
+  groupCards: DashboardGroupCard[] = [];
   isLoadingGroups = true;
   groupsError = '';
-  featuredCycle: GroupReadingCycle | null = null;
-  groupBook: Book | null = null;
-  groupStory: StoryDetailResponse | null = null;
-  activeGoal: GroupGoal | null = null;
-  groupProgress: GroupProgress | null = null;
-  isLoadingGroupData = false;
-
-  get featuredGroup(): ReadingGroup | null {
-    return this.groups[0] ?? null;
-  }
 
   get groupCount(): number {
-    return this.groups.length;
+    return this.groupCards.length;
   }
 
-  get goalCompletionPercent(): number {
-    const progress = this.groupProgress;
+  goalTargetLabel(card: DashboardGroupCard): string {
+    const goal = card.activeGoal;
 
-    if (!progress) {
+    if (!goal) {
+      return '';
+    }
+
+    return goal.goalType === 'PERCENTAGE'
+      ? `Alcanzar el ${goal.targetProgress}%`
+      : `Llegar al capítulo ${goal.targetProgress}`;
+  }
+
+  goalCompletionPercent(card: DashboardGroupCard): number {
+    const progress = card.progress;
+
+    if (!progress || progress.targetProgress <= 0) {
       return 0;
     }
 
     if (progress.achieved) {
       return 100;
-    }
-
-    if (progress.targetProgress <= 0) {
-      return 0;
     }
 
     return Math.min(
@@ -114,7 +120,7 @@ export class Dashboard implements OnInit {
           ];
 
           if (groupIds.length === 0) {
-            return of([]);
+            return of([] as ReadingGroup[]);
           }
 
           return forkJoin(
@@ -123,24 +129,29 @@ export class Dashboard implements OnInit {
                 .getById(groupId)
                 .pipe(catchError(() => of(null))),
             ),
+          ).pipe(
+            map((groups) =>
+              groups.filter(
+                (group): group is ReadingGroup =>
+                  group !== null && group.isActive,
+              ),
+            ),
           );
         }),
-        map((groups) =>
-          groups.filter(
-            (group): group is ReadingGroup =>
-              group !== null && group.isActive,
-          ),
-        ),
-      )
-      .subscribe({
-        next: (groups) => {
-          this.groups = groups;
-          this.isLoadingGroups = false;
-
-          if (this.featuredGroup) {
-            this.loadFeaturedGroupData(this.featuredGroup);
+        switchMap((groups) => {
+          if (groups.length === 0) {
+            return of([] as DashboardGroupCard[]);
           }
 
+          return forkJoin(
+            groups.map((group) => this.loadDashboardGroupCard(group)),
+          );
+        }),
+      )
+      .subscribe({
+        next: (cards) => {
+          this.groupCards = cards;
+          this.isLoadingGroups = false;
           this.changeDetector.markForCheck();
         },
         error: (error: unknown) => {
@@ -152,83 +163,79 @@ export class Dashboard implements OnInit {
       });
   }
 
-  private loadFeaturedGroupData(group: ReadingGroup): void {
-    this.isLoadingGroupData = true;
+  private loadDashboardGroupCard(group: ReadingGroup) {
+    return forkJoin({
+      members: this.groupMembersService
+        .getActiveByGroup(group.idExternal)
+        .pipe(catchError(() => of([]))),
+      cycles: this.readingGroupsService
+        .getCycles(group.idExternal)
+        .pipe(catchError(() => of([]))),
+    }).pipe(
+      switchMap(({ members, cycles }) => {
+        const cycle =
+          cycles.find((item) => item.status === 'ACTIVE') ??
+          cycles.find((item) => item.status === 'PLANNED') ??
+          null;
 
-    this.readingGroupsService
-      .getCycles(group.idExternal)
-      .pipe(
-        catchError(() => of([])),
-        switchMap((cycles) => {
-          const latestCycle = [...cycles].sort(
-            (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-          )[0];
+        if (!cycle) {
+          return of({
+            group,
+            memberCount: members.length,
+            cycle: null,
+            title: null,
+            coverUrl: null,
+            activeGoal: null,
+            progress: null,
+          });
+        }
 
-          const cycle =
-            cycles.find((item) => item.status === 'ACTIVE') ??
-            cycles.find((item) => item.status === 'PLANNED') ??
-            latestCycle ??
-            null;
+        const bookRequest = cycle.bookId
+          ? this.booksService
+              .getById(cycle.bookId)
+              .pipe(catchError(() => of(null)))
+          : of(null);
 
-          this.featuredCycle = cycle;
+        const storyRequest = cycle.storyId
+          ? this.storyService
+              .getById(cycle.storyId)
+              .pipe(catchError(() => of(null)))
+          : of(null);
 
-          if (!cycle) {
-            return of({
-              book: null,
-              story: null,
-              goal: null,
-              progress: null,
-            });
-          }
-
-          const bookRequest = cycle.bookId
-            ? this.booksService
-                .getById(cycle.bookId)
+        const goalRequest =
+          cycle.status === 'ACTIVE'
+            ? this.groupGoalsService
+                .getActiveByCycle(group.idExternal, cycle.idExternal)
                 .pipe(catchError(() => of(null)))
             : of(null);
 
-          const storyRequest = cycle.storyId
-            ? this.storyService
-                .getById(cycle.storyId)
-                .pipe(catchError(() => of(null)))
-            : of(null);
+        return forkJoin({
+          book: bookRequest,
+          story: storyRequest,
+          goal: goalRequest,
+        }).pipe(
+          switchMap(({ book, story, goal }) => {
+            const progressRequest =
+              goal && cycle.status === 'ACTIVE'
+                ? this.groupProgressService
+                    .getByCycle(group.idExternal, cycle.idExternal)
+                    .pipe(catchError(() => of(null)))
+                : of(null);
 
-          const goalRequest =
-            cycle.status === 'ACTIVE'
-              ? this.groupGoalsService
-                  .getActiveByCycle(group.idExternal, cycle.idExternal)
-                  .pipe(catchError(() => of(null)))
-              : of(null);
-
-          return forkJoin({
-            book: bookRequest,
-            story: storyRequest,
-            goal: goalRequest,
-          }).pipe(
-            switchMap(({ book, story, goal }) => {
-              if (!goal || cycle.status !== 'ACTIVE') {
-                return of({ book, story, goal: null, progress: null });
-              }
-
-              return this.groupProgressService
-                .getByCycle(group.idExternal, cycle.idExternal)
-                .pipe(
-                  map((progress) => ({ book, story, goal, progress })),
-                  catchError(() =>
-                    of({ book, story, goal, progress: null }),
-                  ),
-                );
-            }),
-          );
-        }),
-      )
-      .subscribe(({ book, story, goal, progress }) => {
-        this.groupBook = book;
-        this.groupStory = story;
-        this.activeGoal = goal;
-        this.groupProgress = progress;
-        this.isLoadingGroupData = false;
-        this.changeDetector.markForCheck();
-      });
+            return progressRequest.pipe(
+              map((progress) => ({
+                group,
+                memberCount: members.length,
+                cycle,
+                title: book?.title ?? story?.title ?? null,
+                coverUrl: book?.thumbnailUrl ?? null,
+                activeGoal: goal,
+                progress,
+              })),
+            );
+          }),
+        );
+      }),
+    );
   }
 }
