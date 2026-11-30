@@ -2145,6 +2145,89 @@
   color: var(--bv-text);
 }
 
+.goal-history-disclosure {
+  border-top-color: var(--bv-border);
+}
+
+.goal-history-disclosure__summary,
+.group-goal-history-item,
+.cycle-comments-history-item,
+.reading-history-cycle {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+}
+
+.goal-history-disclosure__summary:hover {
+  border-color: var(--bv-primary);
+  background: var(--bv-primary-soft);
+}
+
+.goal-history-disclosure__summary:focus-visible {
+  outline-color: var(--bv-primary);
+}
+
+.goal-history-disclosure__icon,
+.group-goal-history-heading__icon {
+  border-color: var(--bv-border);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+.goal-history-disclosure__label strong,
+.group-goal-history-item__target,
+.group-goal-history-heading small,
+.reading-history-cycle > strong,
+.reading-history-goal {
+  color: var(--bv-text);
+}
+
+.goal-history-disclosure__label small,
+.group-goal-history-item__date,
+.reading-history-cycle > small,
+.reading-history-goal small,
+.cycle-comments-history-item__summary small,
+.history-pagination span {
+  color: var(--bv-text-muted);
+}
+
+.group-goal-history-item__status,
+.history-context {
+  border-color: var(--bv-border);
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.group-goal-history-item__status.status-completed {
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
+}
+
+.group-goal-history-item__status.status-cancelled {
+  background: var(--bv-danger-soft);
+  color: var(--bv-danger);
+}
+
+.history-context--unassigned {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+}
+
+.reading-history-goal,
+.goal-history-disclosure__content {
+  border-top-color: var(--bv-border);
+}
+
+.cycle-comments-history-item__summary strong {
+  color: var(--bv-text);
+}
+
+.cycle-comments-history-item__chevron,
+.goal-history-disclosure__chevron {
+  color: var(--bv-primary);
+}
+
 .reading-now {
   background: var(--bv-primary-soft);
   color: var(--bv-primary);
