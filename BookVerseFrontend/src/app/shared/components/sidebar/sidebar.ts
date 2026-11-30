@@ -38,6 +38,7 @@ export class Sidebar implements OnInit {
   readonly commonLinks: SidebarLink[] = [
     { label: 'Mi espacio', route: '/dashboard', icon: 'home' },
     { label: 'Mi biblioteca', route: '/library', icon: 'library' },
+    { label: 'Mis metas de lectura', route: '/reading-goals', icon: 'book' },
     { label: 'Escritorio', route: '/writer', icon: 'pencil' },
     { label: 'Historias', route: '/stories', icon: 'story' },
     { label: 'Libros', route: '/books', icon: 'book' },
