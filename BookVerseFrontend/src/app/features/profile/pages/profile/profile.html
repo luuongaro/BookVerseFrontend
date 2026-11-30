@@ -1087,13 +1087,13 @@
               </p>
             </a>
 
-            <a class="reading-card progress-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'ONGOING' } : { estado: 'IN_PROGRESS' }">
+            <a class="reading-card progress-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'IN_PROGRESS' } : { estado: 'IN_PROGRESS' }">
               <span class="metric-overline">AHORA</span>
               <strong class="metric-value">
                 {{ readingCounts().inProgress }}
               </strong>
-              <h3>En curso</h3>
-              <p>{{ isOwnProfile() ? 'Lecturas que estás disfrutando.' : 'Lecturas en curso.' }}</p>
+              <h3>Leyendo</h3>
+              <p>{{ isOwnProfile() ? 'Lecturas que estás disfrutando.' : 'Lecturas que está disfrutando.' }}</p>
             </a>
 
             <a class="reading-card finished-card" [routerLink]="isOwnProfile() ? ['/library'] : ['/users', user.idExternal, 'library']" [queryParams]="isOwnProfile() ? { filtro: 'FINISHED' } : { estado: 'FINISHED' }">

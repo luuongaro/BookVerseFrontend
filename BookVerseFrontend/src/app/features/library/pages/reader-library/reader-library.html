@@ -28,7 +28,7 @@
             <div class="shelf-room guest-shelf" [class.guest-story-shelf]="kind === 'STORY'">
               <div class="shelf-crown" aria-hidden="true"></div>
               <section class="shelf-section">
-                <div class="shelf-heading"><h3>{{ category() === 'WANT_TO_READ' ? 'Quiero leer' : category() === 'IN_PROGRESS' ? 'En curso' : 'Finalizadas' }}</h3></div>
+                <div class="shelf-heading"><h3>{{ category() === 'WANT_TO_READ' ? 'Quiero leer' : category() === 'IN_PROGRESS' ? 'Leyendo' : 'Finalizadas' }}</h3></div>
                 <div class="shelf-scroll" role="region" tabindex="0" [attr.aria-label]="(kind === 'BOOK' ? 'Libros' : 'Historias') + ', desplazamiento horizontal'">
                   <div class="shelf-track"><div class="books-row">
                     @for (entry of entriesFor(kind); track entry.type + entry.id; let i = $index) {

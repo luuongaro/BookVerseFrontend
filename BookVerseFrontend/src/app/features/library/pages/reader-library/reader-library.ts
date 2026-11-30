@@ -29,7 +29,7 @@ export class ReaderLibrary {
   entriesFor(kind: 'BOOK' | 'STORY'): Entry[] { return this.page()?.content.filter(entry => entry.type === kind) ?? []; }
   readonly tabs: { id: Category; label: string }[] = [
     { id: 'WANT_TO_READ', label: 'Quiero leer' },
-    { id: 'IN_PROGRESS', label: 'En curso' },
+    { id: 'IN_PROGRESS', label: 'Leyendo' },
     { id: 'FINISHED', label: 'Finalizadas' },
   ];
   selectCategory(value: string): void {

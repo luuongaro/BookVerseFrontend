@@ -39,7 +39,7 @@ export function libraryError(error: unknown): string {
     error.error?.message ===
       'You have reached the maximum number of active stories allowed by your current subscription'
   ) {
-    return 'Alcanzaste el límite de historias en curso de tu plan.';
+    return 'Alcanzaste el límite de historias activas de tu plan.';
   }
   return apiError(error);
 }

@@ -475,14 +475,14 @@ export class MyLibrary implements OnInit {
   );
   readonly filteredBooks = computed(() =>
     this.libraryBooks().filter(
-      (entry) => this.filter() === 'all' || entry.reading.status === this.filter() || (this.filter() === 'ONGOING' && ['IN_PROGRESS', 'RE_READING'].includes(entry.reading.status)),
+      (entry) => this.filter() === 'all' || entry.reading.status === this.filter(),
     ),
   );
   readonly bookShelves = computed(() => this.groupByState(this.filteredBooks()));
   readonly storyShelves = computed(() =>
     this.groupByState(
       this.libraryStories().filter(
-        (entry) => this.filter() === 'all' || entry.reading.status === this.filter() || (this.filter() === 'ONGOING' && ['IN_PROGRESS', 'RE_READING'].includes(entry.reading.status)),
+        (entry) => this.filter() === 'all' || entry.reading.status === this.filter(),
       ),
     ),
   );
@@ -608,8 +608,9 @@ export class MyLibrary implements OnInit {
       : this.statusLabel(state);
   }
   setFilter(value: string): void {
-    if (value !== 'all' && value !== 'ONGOING' && !this.readingStates.some((state) => state === value)) return;
-    this.filter.set(value);
+    const normalizedValue = value === 'ONGOING' ? 'IN_PROGRESS' : value;
+    if (normalizedValue !== 'all' && !this.readingStates.some((state) => state === normalizedValue)) return;
+    this.filter.set(normalizedValue);
     for (const shelf of this.shelves()) shelf.nativeElement.scrollLeft = 0;
   }
   ngOnInit(): void {
