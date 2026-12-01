@@ -16,11 +16,23 @@ interface MembershipRequest {
 interface Notice extends MembershipRequest { groupName: string; userName: string; }
 interface ChapterNotice { id: string; storyId: string; chapterId: string; storyTitle: string; chapterTitle: string; createdAt: string; read: boolean; }
 interface FriendRequest { id: string; userId: string; username: string; createdAt: string; }
+interface OverdueGoalNotice {
+  groupId: string;
+  groupName: string;
+  goalId: string;
+  targetDate: string;
+}
 type NotificationCategory = 'all' | 'friends' | 'stories' | 'groups';
 type FeedItem =
   | { kind: 'friend'; id: string; createdAt: string; source: FriendRequest }
   | { kind: 'story'; id: string; createdAt: string; source: ChapterNotice }
-  | { kind: 'group'; id: string; createdAt: string; source: Notice };
+  | { kind: 'group'; id: string; createdAt: string; source: Notice }
+  | {
+      kind: 'overdue-goal';
+      id: string;
+      createdAt: string;
+      source: OverdueGoalNotice;
+    };
 
 @Component({
   selector: 'app-notifications', imports: [DatePipe, UserAvatar],
@@ -37,6 +49,8 @@ export class Notifications implements OnInit {
   readonly chapterError = signal('');
   readonly chapterBusy = signal('');
   readonly notices = signal<Notice[]>([]);
+  readonly overdueGoalNotices = signal<OverdueGoalNotice[]>([]);
+  readonly overdueGoalError = signal('');
   readonly loading = signal(true);
   readonly error = signal('');
   readonly busy = signal('');
@@ -65,6 +79,12 @@ export class Notifications implements OnInit {
       createdAt: source.createdAt,
       source,
     })),
+    ...this.overdueGoalNotices().map(source => ({
+      kind: 'overdue-goal' as const,
+      id: source.goalId,
+      createdAt: `${source.targetDate}T12:00:00`,
+      source,
+    })),
   ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)));
 
   readonly visibleFeed = computed(() => {
@@ -75,7 +95,7 @@ export class Notifications implements OnInit {
     return this.feed().filter(item => {
       if (category === 'friends') return item.kind === 'friend';
       if (category === 'stories') return item.kind === 'story';
-      return item.kind === 'group';
+      return item.kind === 'group' || item.kind === 'overdue-goal';
     });
   });
 
@@ -96,11 +116,14 @@ export class Notifications implements OnInit {
 
     if (category === 'friends') return this.friendRequests().length;
     if (category === 'stories') return unreadStories;
-    if (category === 'groups') return this.notices().length;
+    if (category === 'groups') {
+      return this.notices().length + this.overdueGoalNotices().length;
+    }
 
     return this.friendRequests().length
       + unreadStories
-      + this.notices().length;
+      + this.notices().length
+      + this.overdueGoalNotices().length;
   }
 
   private isToday(value: string): boolean {
@@ -110,7 +133,12 @@ export class Notifications implements OnInit {
     return date.toDateString() === today.toDateString();
   }
 
-  ngOnInit(): void { this.load(); this.loadFriends(); this.loadChapters(); }
+  ngOnInit(): void {
+    this.load();
+    this.loadFriends();
+    this.loadChapters();
+    this.loadOverdueGoalNotices();
+  }
 
   loadChapters(): void {
     this.chapterLoading.set(true); this.chapterError.set('');
@@ -118,6 +146,24 @@ export class Notifications implements OnInit {
       next: notices => { this.chapterNotices.set(notices); this.indicator.setChapters(notices.filter(n => !n.read).length); this.chapterLoading.set(false); },
       error: () => { this.chapterError.set('No pudimos cargar las novedades de historias.'); this.chapterLoading.set(false); },
     });
+  }
+
+  loadOverdueGoalNotices(): void {
+    this.overdueGoalError.set('');
+
+    this.http
+      .get<OverdueGoalNotice[]>(`${API_URL}/notifications/overdue-goals`)
+      .subscribe({
+        next: notices => {
+          this.overdueGoalNotices.set(notices);
+          this.indicator.setOverdueGoals(notices.length);
+        },
+        error: () => {
+          this.overdueGoalError.set(
+            'No pudimos cargar los avisos de metas vencidas.',
+          );
+        },
+      });
   }
 
   openChapter(notice: ChapterNotice): void {
@@ -133,6 +179,10 @@ export class Notifications implements OnInit {
       },
       error: () => { this.chapterBusy.set(''); this.chapterError.set('No pudimos abrir la novedad. Intentá de nuevo.'); },
     });
+  }
+
+  openReadingGroup(groupId: string): void {
+    void this.router.navigate(['/groups', groupId]);
   }
 
   loadFriends(): void {

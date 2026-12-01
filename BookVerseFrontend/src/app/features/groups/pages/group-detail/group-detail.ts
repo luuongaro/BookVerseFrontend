@@ -1064,6 +1064,30 @@ export class GroupDetail implements OnInit {
     );
   }
 
+  get isActiveGoalOverdue(): boolean {
+    const goal = this.activeGoal;
+
+    if (
+      this.currentCycle?.status !== 'ACTIVE' ||
+      !goal ||
+      goal.status !== 'ACTIVE' ||
+      !goal.targetDate ||
+      !this.progress ||
+      this.progress.achieved
+    ) {
+      return false;
+    }
+
+    const today = new Date();
+    const todayKey = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('-');
+
+    return goal.targetDate < todayKey;
+  }
+
   get isCurrentUserActiveMember(): boolean {
     const currentUserId =
       this.userService.currentUser()?.idExternal ??

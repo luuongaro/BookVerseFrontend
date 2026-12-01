@@ -2350,3 +2350,15 @@
 :host-context([data-theme='dark']) .reference-chapter-input input {
   color-scheme: dark;
 }
+
+.goal-overdue-notice {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bv-border);
+  border-left: 3px solid var(--bv-primary);
+  border-radius: 8px;
+  background: var(--bv-primary-soft);
+  color: var(--bv-text);
+  font-size: 13px;
+  line-height: 1.5;
+}

@@ -271,6 +271,14 @@
                 </p>
               }
 
+              @if (isActiveGoalOverdue) {
+                <p class="goal-overdue-notice" role="status">
+                  La fecha objetivo venció y la meta no se completó.
+                  Si el grupo quiere continuar, quien administra la meta puede cerrarla y
+                  proponer una nueva.
+                </p>
+              }
+
               @if (canManageGoals) {
                 <div class="goal-actions">
                   <button
