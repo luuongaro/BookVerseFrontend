@@ -1669,20 +1669,41 @@ export class GroupDetail implements OnInit {
             };
           }
         }
-        this.loadReadingTitles(cycles);
-        const latestCycle = [...cycles].sort(
-          (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-        )[0];
-
+        this.loadReadingTitles(
+          cycles.filter((cycle) => cycle.status !== 'CANCELLED'),
+        );
         this.currentCycle =
           cycles.find((cycle) => cycle.status === 'ACTIVE') ??
           cycles.find((cycle) => cycle.status === 'PLANNED') ??
-          latestCycle ??
           null;
+
+        this.linkedBook = null;
+        this.linkedStory = null;
+        this.linkedContentError = '';
+        this.isLoadingLinkedContent = false;
 
         const cycle = this.currentCycle;
 
         if (!cycle) {
+          this.goals = [];
+          this.activeGoal = null;
+          this.progress = null;
+          this.cycleParticipants = [];
+          this.comments = [];
+          this.commentVisibility = null;
+
+          this.isLoadingGoals = false;
+          this.isLoadingComments = false;
+          this.isLoadingCycleParticipants = false;
+          this.isCheckingLibraryStatus = false;
+
+          this.isWorkInLibrary = null;
+          this.libraryReadingStatus = null;
+
+          this.goalsErrorMessage = '';
+          this.progressErrorMessage = '';
+          this.commentsErrorMessage = '';
+
           this.linkedContentError =
             'Todavía no hay una lectura planificada. El creador puede elegir una obra para empezar.';
           this.isLoading = false;
