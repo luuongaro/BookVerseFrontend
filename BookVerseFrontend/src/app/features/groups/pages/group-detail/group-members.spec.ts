@@ -96,6 +96,7 @@ describe('Adding group members by selected user', () => {
 
   it('edits only the author’s comment and reports another reader’s comment', () => {
     const { component, updateComment, createReport } = setup();
+    vi.spyOn(component, 'commentReportSuccessDialog').mockReturnValue({ nativeElement: { showModal: vi.fn() } } as any);
     const comment = { idExternal: 'c1', groupId: 'group', readingCycleId: 'cycle', userId: 'creator', userName: 'Lu', content: 'Original', progressType: 'CHAPTER' as const, progressValue: 2, createdAt: '' };
     component.comments = [comment];
     component.editComment(comment);
@@ -113,5 +114,17 @@ describe('Adding group members by selected user', () => {
     component.reportComment(comment);
     component.submitCommentReport(comment);
     expect(createReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the history before navigating to it', () => {
+    const { component } = setup();
+    const history = document.createElement('details');
+    const scroll = vi.fn();
+    history.scrollIntoView = scroll;
+    vi.spyOn(document, 'getElementById').mockReturnValue(history);
+    component.goToSection('group-history', true);
+    expect(history.open).toBe(true);
+    expect(scroll).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });

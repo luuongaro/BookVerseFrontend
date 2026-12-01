@@ -96,6 +96,12 @@ export class GroupDetail implements OnInit {
       'commentReportSuccessDialog',
     );
 
+  goToSection(id: string, openHistory = false): void {
+    const element = document.getElementById(id);
+    if (openHistory && element instanceof HTMLDetailsElement) element.open = true;
+    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   group: ReadingGroup | null = null;
   currentCycle: GroupReadingCycle | null = null;
 
