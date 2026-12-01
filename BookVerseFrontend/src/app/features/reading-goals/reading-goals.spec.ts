@@ -89,6 +89,59 @@ describe('Reading goals', () => {
     http.expectOne(req => req.url === `${API_URL}/reading-goals/recap/${component.year}/1` && req.params.get('page') === '0')
       .flush({year: component.year, month: 1, completedBooks: 0, books: {content: [], number: 0, totalPages: 0, first: true, last: true}});
   });
+
+  it('preserves the selected recap month after loading', () => {
+    const fixture = TestBed.createComponent(ReadingGoals);
+    const instance = fixture.componentInstance;
+
+    fixture.detectChanges();
+    const requests = http.match(`${API_URL}/reading-goals`);
+    expect(requests.length).toBeGreaterThan(0);
+    requests.forEach(request => request.flush([]));
+
+    instance.selectedMonth.set(1);
+    instance.selectTab('recap');
+    fixture.detectChanges();
+
+    const response = (month: number) => ({
+      year: instance.year,
+      month,
+      completedBooks: 0,
+      books: {
+        content: [],
+        number: 0,
+        totalPages: 0,
+        first: true,
+        last: true
+      }
+    });
+
+    http.expectOne(req =>
+      req.url === `${API_URL}/reading-goals/recap/${instance.year}/1`
+    ).flush(response(1));
+
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect(select.value).toBe('1');
+
+    select.value = '11';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('select')).toBe(select);
+    expect(select.value).toBe('11');
+
+    http.expectOne(req =>
+      req.url === `${API_URL}/reading-goals/recap/${instance.year}/11`
+    ).flush(response(11));
+
+    fixture.detectChanges();
+
+    expect(select.value).toBe('11');
+    expect(instance.recap()?.month).toBe(11);
+  });
+
   it('renders the server progress in the annual goal', () => {
     const fixture = TestBed.createComponent(ReadingGoals);
     fixture.detectChanges();
