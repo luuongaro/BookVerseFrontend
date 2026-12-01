@@ -26,44 +26,6 @@
         <p class="state-message state-error" role="alert">{{ errorMessage }}</p>
       } @else if (group) {
         <section class="group-heading">
-          <div
-            class="book-cover"
-            [attr.data-color]="coverPaletteIndex"
-            role="img"
-            [attr.aria-label]="
-              linkedBook
-                ? 'Portada de ' + linkedBook.title
-                : linkedStory
-                  ? 'Portada de ' + linkedStory.title
-                  : 'Contenido del grupo'
-            "
-          >
-            @if (linkedBook; as book) {
-              @if (book.thumbnailUrl) {
-                <img
-                  class="linked-cover-image"
-                  [src]="book.thumbnailUrl"
-                  [alt]="'Portada de ' + book.title"
-                />
-              } @else {
-                <span class="cover-author">BOOKVERSE</span>
-                <span class="cover-title">{{ book.title }}</span>
-                <span class="cover-art" aria-hidden="true">✧</span>
-              }
-            } @else if (linkedStory; as story) {
-              <span class="cover-author">BOOKVERSE</span>
-              <span class="cover-title">{{ story.title }}</span>
-              <span class="cover-art" aria-hidden="true">✧</span>
-            } @else if (isLoadingLinkedContent) {
-              <span class="cover-title">Cargando lectura…</span>
-            } @else if (currentCycle) {
-              <span class="cover-title">Portada no disponible</span>
-            } @else {
-              <span class="cover-title">Lectura por definir</span>
-              <span class="cover-art" aria-hidden="true">✧</span>
-            }
-          </div>
-
           <div class="group-intro">
             <h1>{{ group.name }}</h1>
 
@@ -86,40 +48,6 @@
             <p class="group-description">
               Un espacio para compartir esta lectura, intercambiar ideas y avanzar juntos.
             </p>
-
-            <div class="reading-now">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4M6 3h12a2 2 0 0 1 2 2v12M10 7h6m-6 4h6"
-                />
-              </svg>
-              <div>
-                <strong>Lectura del grupo</strong>
-                @if (linkedBook; as book) {
-                  <small>{{ book.title }}</small>
-                } @else if (linkedStory; as story) {
-                  <small>{{ story.title }}</small>
-                } @else if (isLoadingLinkedContent) {
-                  <small>Cargando lectura…</small>
-                } @else if (linkedContentError) {
-                  <small class="cycle-message">{{ linkedContentError }}</small>
-                }
-
-                @if (currentCycle) {
-                  <small class="cycle-status-label">{{ currentCycleStatusLabel }}</small>
-                }
-              </div>
-            </div>
 
             @if (currentCycle?.status === 'PLANNED') {
               <p class="group-library-status cycle-message" role="status">
@@ -191,10 +119,102 @@
               </p>
             }
           </div>
+          <div class="reading-feature">
+          <div
+            class="book-cover"
+            [attr.data-color]="coverPaletteIndex"
+            role="img"
+            [attr.aria-label]="
+              linkedBook
+                ? 'Portada de ' + linkedBook.title
+                : linkedStory
+                  ? 'Portada de ' + linkedStory.title
+                  : 'Contenido del grupo'
+            "
+          >
+            @if (linkedBook; as book) {
+              @if (book.thumbnailUrl) {
+                <img
+                  class="linked-cover-image"
+                  [src]="book.thumbnailUrl"
+                  [alt]="'Portada de ' + book.title"
+                />
+              } @else {
+                <span class="cover-author">BOOKVERSE</span>
+                <span class="cover-title">{{ book.title }}</span>
+                <span class="cover-art" aria-hidden="true">✧</span>
+              }
+            } @else if (linkedStory; as story) {
+              <span class="cover-author">BOOKVERSE</span>
+              <span class="cover-title">{{ story.title }}</span>
+              <span class="cover-art" aria-hidden="true">✧</span>
+            } @else if (isLoadingLinkedContent) {
+              <span class="cover-title">Cargando lectura…</span>
+            } @else if (currentCycle) {
+              <span class="cover-title">Portada no disponible</span>
+            } @else {
+              <span class="cover-title">Lectura por definir</span>
+              <span class="cover-art" aria-hidden="true">✧</span>
+            }
+          </div>
+
+            <div class="reading-now">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4M6 3h12a2 2 0 0 1 2 2v12M10 7h6m-6 4h6"
+                />
+              </svg>
+              <div>
+                <strong>Lectura del grupo</strong>
+                @if (linkedBook; as book) {
+                  <small>{{ book.title }}</small>
+                } @else if (linkedStory; as story) {
+                  <small>{{ story.title }}</small>
+                } @else if (isLoadingLinkedContent) {
+                  <small>Cargando lectura…</small>
+                } @else if (linkedContentError) {
+                  <small class="cycle-message">{{ linkedContentError }}</small>
+                }
+
+                @if (currentCycle) {
+                  <small class="cycle-status-label">{{ currentCycleStatusLabel }}</small>
+                }
+                @if (activeGoal && progress) {
+                  <div class="reading-feature__progress">
+                    <span>Progreso de la meta del grupo · {{ goalCompletionPercent | number: '1.0-0' }}%</span>
+                    <div class="progress-track" role="progressbar" aria-label="Progreso de la meta del grupo" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="goalCompletionPercent">
+                      <span [style.width.%]="goalCompletionPercent"></span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (currentCycle?.bookId || currentCycle?.storyId) {
+              <a class="button button-primary reading-feature__link" [routerLink]="isStoryGroup ? ['/stories', currentCycle?.storyId] : ['/books', currentCycle?.bookId]">Ver lectura</a>
+            }
+          </div>
         </section>
 
+        <nav class="group-section-nav" aria-label="Secciones del grupo">
+          <button type="button" (click)="goToSection('group-conversation')">Actividad</button>
+          <button type="button" (click)="goToSection('group-goal')">Meta de lectura</button>
+          <button type="button" (click)="goToSection('group-members')">Miembros</button>
+          <button type="button" (click)="goToSection('group-history', true)">Historial</button>
+        </nav>
+        <div class="group-workspace">
         <section class="overview-grid">
-          <article class="panel goal-panel">
+          <article id="group-goal" class="panel goal-panel">
             <div class="panel-heading">
               <div>
                 <p class="panel-label">META DE LECTURA</p>
@@ -460,7 +480,7 @@
               }
             }
 
-            <details class="goal-history-disclosure">
+            <details id="group-history" class="goal-history-disclosure">
               <summary class="goal-history-disclosure__summary">
                 <span class="goal-history-disclosure__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
@@ -789,7 +809,7 @@
             }
           </article>
 
-          <article class="panel members-panel">
+          <article id="group-members" class="panel members-panel">
             <div class="panel-heading">
               <p class="panel-label">MIEMBROS</p>
 
@@ -1005,7 +1025,7 @@
           </article>
         </section>
 
-        <section class="panel conversation-panel">
+        <section id="group-conversation" class="panel conversation-panel">
           <div class="conversation-heading">
             <h2><span aria-hidden="true">◯</span> Conversación</h2>
             <span class="conversation-count">
@@ -1294,6 +1314,7 @@
             </p>
           }
         </section>
+        </div>
 
         <footer class="page-footer">
           <span>Un pequeño mundo propio.</span>

@@ -2362,3 +2362,39 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Group detail: reading first, followed by conversation and group information. */
+.group-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; margin-bottom: 0; }
+.group-intro { grid-column: 1; }
+.heading-actions { grid-column: 2; align-self: start; }
+.reading-feature { grid-column: 1 / -1; display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 20px 24px; border: 1px solid var(--bv-border); border-radius: 14px; background: var(--bv-primary-soft); }
+.reading-feature .book-cover { width: 110px; min-height: 155px; box-sizing: border-box; }
+.reading-feature .reading-now { max-width: none; min-width: 0; padding: 0; background: transparent; }
+.reading-feature .reading-now strong { color: var(--bv-primary); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; white-space: normal; }
+.reading-feature .reading-now small { color: var(--bv-text); font-family: var(--serif); font-size: clamp(22px, 2.2vw, 34px); line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+.reading-feature .reading-now small.cycle-status-label { color: var(--bv-text-muted); font-family: inherit; font-size: 13px; }
+.reading-feature__progress { width: min(440px, 100%); margin-top: 10px; color: var(--bv-text-muted); font-size: 12px; }
+.reading-feature .reading-now .progress-track { display: block; margin: 4px 0 0; }
+.reading-feature__link { white-space: nowrap; }
+.group-section-nav { display: flex; gap: 26px; overflow-x: auto; margin: 0 0 22px; border-bottom: 1px solid var(--bv-border); }
+.group-section-nav button { flex: 0 0 auto; padding: 18px 0 14px; border: 0; background: transparent; color: var(--bv-text-muted); font: inherit; cursor: pointer; }
+.group-section-nav button:hover, .group-section-nav button:focus-visible { color: var(--bv-primary); }
+.group-section-nav button:focus-visible { outline: 2px solid var(--bv-primary); outline-offset: -2px; }
+.group-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start; gap: 30px; }
+.group-workspace .conversation-panel { grid-column: 1; grid-row: 1; margin: 0; }
+.group-workspace .overview-grid { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; }
+#group-conversation, #group-goal, #group-members, #group-history { scroll-margin-top: 24px; }
+@media (max-width: 900px) {
+  .group-heading { grid-template-columns: minmax(0, 1fr); }
+  .group-intro, .heading-actions, .reading-feature { grid-column: 1; }
+  .group-workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .group-workspace .conversation-panel { grid-column: 1; grid-row: 1; }
+  .group-workspace .overview-grid { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 600px) {
+  .reading-feature { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .reading-feature .book-cover { width: 76px; min-height: 110px; }
+  .reading-feature .reading-now small { font-size: 21px; }
+  .reading-feature__link { grid-column: 1 / -1; justify-self: start; }
+  .group-section-nav { gap: 22px; }
+}
