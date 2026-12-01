@@ -56,6 +56,16 @@
     <p class="error" role="alert">{{ error() }}</p>
     <button type="button" class="secondary" (click)="load()">Reintentar</button>
   }
+  @if (overdueGoalError()) {
+    <p class="error" role="alert">{{ overdueGoalError() }}</p>
+    <button
+      type="button"
+      class="secondary"
+      (click)="loadOverdueGoalNotices()"
+    >
+      Reintentar
+    </button>
+  }
 
   @if (todayFeed().length) {
     <section class="feed-section">
@@ -130,6 +140,27 @@
                   [disabled]="!!busy()"
                   (click)="respond(item.source, 'accept')">Aceptar</button>
               </div>
+            }
+
+            @if (item.kind === 'overdue-goal') {
+              <div class="notice-content">
+                <span class="notice-icon" aria-hidden="true">✦</span>
+                <div>
+                  <p>
+                    La meta de <strong>{{ item.source.groupName }}</strong> venció
+                    el {{ item.source.targetDate | date:'d MMM yyyy' }} y no se completó.
+                    Entrá al grupo para revisar el avance y decidir cómo continuar.
+                  </p>
+                  <time>{{ item.source.targetDate | date:'d MMM yyyy' }}</time>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                (click)="openReadingGroup(item.source.groupId)"
+              >
+                Ver grupo
+              </button>
             }
           </article>
         }
@@ -210,6 +241,27 @@
                   [disabled]="!!busy()"
                   (click)="respond(item.source, 'accept')">Aceptar</button>
               </div>
+            }
+
+            @if (item.kind === 'overdue-goal') {
+              <div class="notice-content">
+                <span class="notice-icon" aria-hidden="true">✦</span>
+                <div>
+                  <p>
+                    La meta de <strong>{{ item.source.groupName }}</strong> venció
+                    el {{ item.source.targetDate | date:'d MMM yyyy' }} y no se completó.
+                    Entrá al grupo para revisar el avance y decidir cómo continuar.
+                  </p>
+                  <time>{{ item.source.targetDate | date:'d MMM yyyy' }}</time>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                (click)="openReadingGroup(item.source.groupId)"
+              >
+                Ver grupo
+              </button>
             }
           </article>
         }
