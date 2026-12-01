@@ -35,11 +35,27 @@ describe('Reading goals', () => {
     expect(component.streak()?.longestStreak).toBe(18);
   });
   it('validates the theme and dates and creates a stories challenge', () => {
-    component.challengeForm.patchValue({title: 'Historias', challengeType: 'STORY_GENRE', theme: '', startDate: '2026-01-01', endDate: '2026-12-31'});
+    component.challengeForm.patchValue({title: 'Historias', challengeType: 'STORY_GENRE', theme: '', startDate: component.todayIso, endDate: component.todayIso});
     component.saveChallenge(); http.expectNone(`${API_URL}/reading-challenges`); expect(component.error()).toBeTruthy();
     component.challengeForm.patchValue({challengeType: 'BOOKVERSE_STORIES', theme: 'ignored'}); component.saveChallenge();
     const req = http.expectOne(`${API_URL}/reading-challenges`); expect(req.request.body.theme).toBeNull();
     req.flush({idExternal: 'new', title: 'Historias', target: 5, completed: 1, remaining: 4, percentage: 20}); expect(component.challenges().length).toBe(1);
+  });
+  it('loads available book categories and ignores an outdated response', () => {
+    component.challengeForm.patchValue({challengeType: 'BOOK_CATEGORY'});
+    component.loadThemes();
+    const first = http.expectOne(req => req.url === `${API_URL}/reading-challenges/themes` && req.params.get('type') === 'BOOK_CATEGORY');
+    component.challengeForm.patchValue({challengeType: 'STORY_GENRE'});
+    component.loadThemes();
+    http.expectOne(req => req.url === `${API_URL}/reading-challenges/themes` && req.params.get('type') === 'STORY_GENRE').flush(['Fantasía']);
+    first.flush(['Fantasy']);
+    expect(component.themes()).toEqual(['Fantasía']);
+  });
+  it('does not create a challenge starting in the past', () => {
+    component.challengeForm.patchValue({title: 'Desafío', startDate: '2000-01-01', endDate: component.todayIso});
+    component.saveChallenge();
+    http.expectNone(`${API_URL}/reading-challenges`);
+    expect(component.error()).toBeTruthy();
   });
   it('shows an error without replacing a goal when saving fails', () => {
     component.goal.set(goal); component.goalForm.setValue({targetBooks: 10}); component.saveGoal();
