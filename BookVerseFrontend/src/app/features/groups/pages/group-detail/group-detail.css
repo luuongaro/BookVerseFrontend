@@ -2489,3 +2489,19 @@
 :host-context([data-theme='dark']) .member-success {
   color: var(--bv-success);
 }
+
+.reading-feature--empty {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.reading-feature--empty .reading-now small.cycle-message {
+  font-family: var(--serif);
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .reading-feature--empty {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}
