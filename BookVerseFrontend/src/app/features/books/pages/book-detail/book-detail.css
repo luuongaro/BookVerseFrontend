@@ -9,6 +9,18 @@ h1,
 dd {
   overflow-wrap: anywhere;
 }
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.favorite-button svg {
+  width: 18px;
+  height: 18px;
+}
+.favorite-error {
+  color: var(--bv-danger);
+}
 @media (max-width: 900px) {
   .detail {
     grid-template-columns: minmax(0, 1fr);
