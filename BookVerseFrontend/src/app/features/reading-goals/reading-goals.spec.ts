@@ -13,7 +13,7 @@ describe('Reading goals', () => {
     component = TestBed.createComponent(ReadingGoals).componentInstance;
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  afterEach(() => { http.match(`${API_URL}/story-goals/${component.year}`).forEach(req => req.flush({eligible: false, year: component.year, target: null, completed: 0, remaining: 0, percentage: 0})); http.verify(); });
   it('creates a goal using the current year and shows the server progress', () => {
     component.ngOnInit(); http.expectOne(`${API_URL}/reading-goals`).flush([]);
     component.goalForm.setValue({targetBooks: 20}); component.saveGoal();
@@ -153,4 +153,42 @@ describe('Reading goals', () => {
     expect(fixture.nativeElement.textContent).toContain('13 por leer');
     expect(fixture.nativeElement.querySelector('progress').value).toBe(35);
   });
+  it('distinguishes remaining books from the expected reading pace', () => {
+    const fixture = TestBed.createComponent(ReadingGoals);
+    fixture.detectChanges();
+    http.match(`${API_URL}/reading-goals`).forEach(request => request.flush([{
+      ...goal, targetBooks: 12, completedBooks: 2, remainingBooks: 10,
+      percentage: 16.7, expectedByToday: 11, differenceFromExpected: -9
+    }]));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('10 por leer');
+    expect(fixture.nativeElement.textContent).toContain('tu ritmo previsto es de 11 libros');
+    expect(fixture.nativeElement.textContent).toContain('Llevás 9 menos');
+  });
+
+  it('offers a separate story goal only to readers with saved stories', () => {
+    const fixture = TestBed.createComponent(ReadingGoals);
+    fixture.detectChanges();
+    http.match(`${API_URL}/reading-goals`).forEach(req => req.flush([]));
+    http.match(`${API_URL}/story-goals/${fixture.componentInstance.year}`).forEach(req => req.flush({eligible: true, year: component.year, target: null, completed: 0, remaining: 0, percentage: 0}));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Una meta para tus historias');
+    fixture.componentInstance.storyGoalForm.setValue({target: 12});
+    fixture.componentInstance.saveStoryGoal();
+    const req = http.expectOne(`${API_URL}/story-goals/${component.year}`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({target: 12});
+    req.flush({eligible: true, year: component.year, target: 12, completed: 4, remaining: 8, percentage: 33.3});
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('8 por leer');
+  });
+  it('hides the story goal if the user has no stories in their library', () => {
+    const fixture = TestBed.createComponent(ReadingGoals);
+    fixture.detectChanges();
+    http.match(`${API_URL}/reading-goals`).forEach(req => req.flush([]));
+    http.match(`${API_URL}/story-goals/${component.year}`).forEach(req => req.flush({eligible: false, year: component.year, target: null, completed: 0, remaining: 0, percentage: 0}));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Una meta para tus historias');
+  });
+
 });

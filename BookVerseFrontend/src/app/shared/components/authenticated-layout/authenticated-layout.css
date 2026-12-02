@@ -61,3 +61,9 @@
     margin-left: 0;
   }
 }
+
+@media (max-width: 760px) {
+  .authenticated-content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}

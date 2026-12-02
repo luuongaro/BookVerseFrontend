@@ -5,6 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { API_URL } from '../../core/api/api.config';
 
 interface Goal { year: number; targetBooks: number; completedBooks: number; remainingBooks: number; percentage: number; expectedByToday: number; differenceFromExpected: number; }
+interface StoryGoal { eligible: boolean; year: number; target: number | null; completed: number; remaining: number; percentage: number; }
 interface Recap { year: number; month: number; completedBooks: number; books: {content: {idExternal: string; title: string; authors: string[] | null}[]; number: number; totalPages: number; first: boolean; last: boolean}; }
 interface Streak { currentStreak: number; longestStreak: number; totalActiveDays: number; lastActivityDate: string | null; }
 type ChallengeType = 'BOOK_CATEGORY' | 'STORY_GENRE' | 'BOOKVERSE_STORIES';
@@ -22,6 +23,11 @@ export class ReadingGoals implements OnInit {
   readonly themesError = signal('');
   readonly tab = signal<'goal' | 'recap' | 'streak' | 'challenges'>('goal');
   readonly goal = signal<Goal | null>(null);
+  readonly storyGoal = signal<StoryGoal | null>(null);
+  readonly storyGoalError = signal('');
+  readonly storyGoalSaving = signal(false);
+  readonly storyGoalEditing = signal(false);
+  storyGoalForm = this.fb.nonNullable.group({ target: [5, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]] });
   readonly recap = signal<Recap | null>(null);
   readonly streak = signal<Streak | null>(null);
   readonly challenges = signal<Challenge[]>([]);
@@ -37,9 +43,23 @@ export class ReadingGoals implements OnInit {
   readonly months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   goalForm = this.fb.nonNullable.group({ targetBooks: [12, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]] });
   challengeForm = this.fb.nonNullable.group({ title: ['', [Validators.required, Validators.maxLength(100)]], description: ['', Validators.maxLength(500)], challengeType: ['BOOKVERSE_STORIES' as ChallengeType], theme: ['', Validators.maxLength(80)], target: [5, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]], startDate: [this.todayIso, Validators.required], endDate: [this.todayIso, Validators.required] });
-  ngOnInit(): void { this.loadGoal(); }
-  selectTab(tab: 'goal' | 'recap' | 'streak' | 'challenges'): void { this.tab.set(tab); this.error.set(''); if (tab === 'goal') this.loadGoal(); if (tab === 'recap') this.loadRecap(); if (tab === 'streak') this.loadStreak(); if (tab === 'challenges') this.loadChallenges(); }
+  ngOnInit(): void { this.loadGoal(); this.loadStoryGoal(); }
+  selectTab(tab: 'goal' | 'recap' | 'streak' | 'challenges'): void { this.tab.set(tab); this.error.set(''); if (tab === 'goal') { this.loadGoal(); this.loadStoryGoal(); } if (tab === 'recap') this.loadRecap(); if (tab === 'streak') this.loadStreak(); if (tab === 'challenges') this.loadChallenges(); }
   loadGoal(): void { const revision = ++this.loadRevision; this.loading.set(true); this.loadFailed.set(false); this.error.set(''); this.http.get<Goal[]>(`${API_URL}/reading-goals`).subscribe({next: goals => { if (revision !== this.loadRevision) return; const goal = goals.find(item => item.year === this.year) ?? null; this.goal.set(goal); if (goal) this.goalForm.patchValue({targetBooks: goal.targetBooks}); this.loading.set(false); }, error: () => { if (revision !== this.loadRevision) return; this.loadFailed.set(true); this.error.set('No pudimos cargar tu meta de lectura.'); this.loading.set(false); }}); }
+  loadStoryGoal(): void {
+    this.storyGoalError.set('');
+    this.http.get<StoryGoal>(`${API_URL}/story-goals/${this.year}`).subscribe({next: value => {
+      this.storyGoal.set(value);
+      if (value.target !== null) this.storyGoalForm.patchValue({target: value.target});
+    }, error: () => { this.storyGoal.set(null); this.storyGoalError.set('No pudimos cargar tu meta de historias.'); }});
+  }
+  saveStoryGoal(): void {
+    if (this.storyGoalForm.invalid || this.storyGoalSaving()) { this.storyGoalForm.markAllAsTouched(); return; }
+    this.storyGoalSaving.set(true); this.storyGoalError.set('');
+    this.http.put<StoryGoal>(`${API_URL}/story-goals/${this.year}`, this.storyGoalForm.getRawValue()).subscribe({next: value => {
+      this.storyGoal.set(value); this.storyGoalEditing.set(false); this.storyGoalSaving.set(false);
+    }, error: () => { this.storyGoalError.set('No pudimos guardar tu meta de historias.'); this.storyGoalSaving.set(false); }});
+  }
   saveGoal(): void { if (this.goalForm.invalid || this.saving()) { this.goalForm.markAllAsTouched(); return; } this.saving.set(true); this.error.set(''); const body = {year: this.year, targetBooks: this.goalForm.getRawValue().targetBooks}; const request = this.goal() ? this.http.put<Goal>(`${API_URL}/reading-goals/${this.year}`, body) : this.http.post<Goal>(`${API_URL}/reading-goals`, body); request.subscribe({next: goal => {this.goal.set(goal); this.editing.set(false); this.saving.set(false);}, error: () => {this.error.set('No pudimos guardar tu meta. Intentá de nuevo.'); this.saving.set(false);}}); }
   loadRecap(): void { const revision = ++this.loadRevision; this.loading.set(true); this.loadFailed.set(false); this.error.set(''); this.http.get<Recap>(`${API_URL}/reading-goals/recap/${this.selectedYear()}/${this.selectedMonth()}`, {params: {page: this.recapPage(), size: 12}}).subscribe({next: recap => {if (revision !== this.loadRevision) return; this.recap.set(recap); this.loading.set(false);}, error: () => {if (revision !== this.loadRevision) return; this.recap.set(null); this.loadFailed.set(true); this.error.set('No pudimos cargar tu resumen mensual.'); this.loading.set(false);}}); }
   changeMonth(event: Event): void { this.selectedMonth.set(Number((event.target as HTMLSelectElement).value)); this.recapPage.set(0); this.loadRecap(); }

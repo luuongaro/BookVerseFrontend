@@ -571,3 +571,17 @@
   background: var(--bv-primary-soft);
   color: var(--bv-primary-hover);
 }
+
+@media (max-width: 760px) {
+  .settings-menu {
+    position: fixed;
+    top: auto;
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: 16px;
+    width: auto;
+    max-height: min(70dvh, 420px);
+    overflow-y: auto;
+    z-index: 120;
+  }
+}
