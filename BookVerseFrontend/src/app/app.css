@@ -42,3 +42,23 @@
   font-size: 20px;
   line-height: 1;
 }
+
+@media (max-width: 760px) {
+  .theme-toggle {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    right: 8px;
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .theme-toggle > span:not(.theme-toggle-icon) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
