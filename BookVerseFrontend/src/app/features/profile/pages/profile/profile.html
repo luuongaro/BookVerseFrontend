@@ -1117,50 +1117,153 @@
             }}</span>
           </div>
 
-          <div class="secondary-cards">
-            <article class="secondary-card">
-              <span class="secondary-icon" aria-hidden="true">✧</span>
-              <div>
-                <span class="secondary-overline">{{
-                  isOwnProfile() ? 'TU AUTORÍA' : 'AUTORÍA'
-                }}</span>
-                <h3>Historias creadas</h3>
-                <p>
-                  {{
-                    isOwnProfile() ? 'Relatos que empezaron con vos.' : 'Historias de este usuario.'
-                  }}
-                </p>
-              </div>
-              <strong>{{ createdStoriesCount() }}</strong>
-            </article>
+          <div class="secondary-cards secondary-cards--profile">
+            <app-favorite-stories
+              [userId]="user.idExternal"
+              [editable]="canEditProfile()"
+            />
 
-            <article class="secondary-card groups-card">
-              <span class="secondary-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path
-                    d="M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7 13v-3a7 7 0 0 0-14 0v3Zm1-16a3 3 0 0 1 0 6m2 10v-3a7 7 0 0 0-2-5"
-                  />
-                </svg>
-              </span>
-              <div>
-                <span class="secondary-overline">LECTURA EN COMUNIDAD</span>
-                <h3>Grupos activos</h3>
-                <p>
-                  {{
-                    isOwnProfile()
-                      ? 'Grupos de lectura a los que pertenecés.'
-                      : 'Grupos de lectura en los que participa.'
-                  }}
-                </p>
-              </div>
-              <strong>{{ activeGroupsCount() }}</strong>
+            <article class="profile-lists-card">
+              <section class="profile-list-section" aria-labelledby="profile-stories-heading">
+                <header class="profile-list-heading">
+                  <h3 id="profile-stories-heading">
+                    Historias creadas
+                  </h3>
+                  @if (profileStories().length > 0) {
+                    <span>{{ profileStoryIndex() + 1 }} de {{ profileStories().length }}</span>
+                  }
+                </header>
+
+                @if (profileStoriesLoading()) {
+                  <p class="profile-list-state" role="status">Cargando historias…</p>
+                } @else if (profileStoriesError()) {
+                  <p class="profile-list-state profile-list-error" role="alert">
+                    {{ profileStoriesError() }}
+                  </p>
+                } @else if (profileStories()[profileStoryIndex()]; as story) {
+                  <div class="profile-list-carousel">
+                    <button
+                      type="button"
+                      class="profile-list-arrow"
+                      aria-label="Ver historia anterior"
+                      [disabled]="profileStories().length < 2"
+                      (click)="previousProfileStory()"
+                    >
+                      ‹
+                    </button>
+
+                    <div class="profile-list-entry">
+                      <span class="profile-list-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M12 6.5C9.7 4.8 6.8 4.5 3.5 5.5v13c3.3-1 6.2-.7 8.5 1
+        2.3-1.7 5.2-2 8.5-1v-13c-3.3-1-6.2-.7-8.5 1Z"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linejoin="round"
+                          />
+                          <path d="M12 6.5v13" stroke="currentColor" stroke-width="1.7" />
+                        </svg>
+                      </span>
+
+                      <a class="profile-list-title" [routerLink]="['/stories', story.idExternal]">
+                        {{ story.title }}
+                      </a>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="profile-list-arrow"
+                      aria-label="Ver siguiente historia"
+                      [disabled]="profileStories().length < 2"
+                      (click)="nextProfileStory()"
+                    >
+                      ›
+                    </button>
+                  </div>
+                } @else {
+                  <p class="profile-list-state">Todavía no hay historias para mostrar.</p>
+                }
+              </section>
+
+              <div class="profile-list-divider"></div>
+
+              <section class="profile-list-section" aria-labelledby="profile-groups-heading">
+                <header class="profile-list-heading">
+                  <h3 id="profile-groups-heading">
+                    Grupos de lectura
+                  </h3>
+                  @if (profileGroups().length > 0) {
+                    <span>{{ profileGroupIndex() + 1 }} de {{ profileGroups().length }}</span>
+                  }
+                </header>
+
+                @if (profileGroupsLoading()) {
+                  <p class="profile-list-state" role="status">Cargando grupos…</p>
+                } @else if (profileGroupsError()) {
+                  <p class="profile-list-state profile-list-error" role="alert">
+                    {{ profileGroupsError() }}
+                  </p>
+                } @else if (profileGroups()[profileGroupIndex()]; as group) {
+                  <div class="profile-list-carousel">
+                    <button
+                      type="button"
+                      class="profile-list-arrow"
+                      aria-label="Ver grupo anterior"
+                      [disabled]="profileGroups().length < 2"
+                      (click)="previousProfileGroup()"
+                    >
+                      ‹
+                    </button>
+
+                    <div class="profile-list-entry">
+                      <span class="profile-list-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                          />
+                          <circle cx="9.5" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.7" />
+                          <path
+                            d="M17 11a3.5 3.5 0 1 0 0-7M17 14.5a4 4 0 0 1 4 4V20"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                          />
+                        </svg>
+                      </span>
+
+                      <div class="profile-group-info">
+                        <a class="profile-list-title" [routerLink]="['/groups', group.idExternal]">
+                          {{ group.name }}
+                        </a>
+                        @if (group.memberCount === null) {
+                          <small>Miembros no disponibles</small>
+                        } @else {
+                          <small>
+                            {{ group.memberCount }}
+                            {{ group.memberCount === 1 ? 'miembro' : 'miembros' }}
+                          </small>
+                        }
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="profile-list-arrow"
+                      aria-label="Ver siguiente grupo"
+                      [disabled]="profileGroups().length < 2"
+                      (click)="nextProfileGroup()"
+                    >
+                      ›
+                    </button>
+                  </div>
+                } @else {
+                  <p class="profile-list-state">Todavía no participa en grupos de lectura.</p>
+                }
+              </section>
             </article>
           </div>
 
@@ -1178,7 +1281,6 @@
         </section>
 
         <app-profile-badge [userId]="user.idExternal" />
-        <app-favorite-stories [userId]="user.idExternal" [editable]="canEditProfile()" />
 
         <footer class="page-footer">
           <span>Un pequeño mundo propio.</span>

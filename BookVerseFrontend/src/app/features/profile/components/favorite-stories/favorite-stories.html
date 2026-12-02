@@ -29,12 +29,17 @@
       </button>
 
       <article class="favorite-work">
-        @if (favorite.coverUrl) {
+        @if (favorite.type === 'BOOK' && favorite.coverUrl) {
           <img class="favorite-cover" [src]="favorite.coverUrl" [alt]="'Portada de ' + favorite.title" />
         } @else {
-          <div class="favorite-cover story-favorite-cover">
-            <span class="story-cover-title">{{ favorite.title }}</span>
+          <div
+            class="favorite-cover story-favorite-cover"
+            [class.favorite-book-placeholder]="favorite.type === 'BOOK'"
+            [attr.data-color]="currentIndex() % 4"
+          >
             <span class="story-cover-ornament" aria-hidden="true">✧</span>
+            <span class="story-cover-title">{{ favorite.title }}</span>
+            <span class="story-cover-author">BOOKVERSE</span>
           </div>
         }
 
@@ -54,11 +59,16 @@
               type="button"
               class="remove-favorite"
               [disabled]="!!removing()"
-              [attr.aria-label]="'Quitar ' + favorite.title + ' de favoritos'"
+              [attr.aria-label]="
+                removing() === favorite.idExternal
+                  ? 'Quitando ' + favorite.title + ' de favoritos'
+                  : 'Quitar ' + favorite.title + ' de favoritos'
+              "
               (click)="removeFavorite(favorite)"
             >
-              <span aria-hidden="true">♥</span>
-              {{ removing() === favorite.idExternal ? 'Quitando…' : 'Quitar de favoritos' }}
+              <span aria-hidden="true">
+                {{ removing() === favorite.idExternal ? '…' : '♥' }}
+              </span>
             </button>
           } @else {
             <span class="favorite-heart" aria-label="Marcado como favorito">♥</span>
