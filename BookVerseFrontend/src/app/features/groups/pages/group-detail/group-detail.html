@@ -119,7 +119,10 @@
               </p>
             }
           </div>
-          <div class="reading-feature">
+          <div
+            class="reading-feature"
+            [class.reading-feature--empty]="!currentCycle && !!linkedContentError"
+          >
           <div
             class="book-cover"
             [attr.data-color]="coverPaletteIndex"
