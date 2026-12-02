@@ -1056,7 +1056,9 @@
 }
 
 .chapter-stepper-controls output {
-  color: var(--ink);
+  color: var(--bv-text);
+  background: var(--bv-surface);
+  border-color: var(--bv-border);
   font-size: 10px;
 }
 
@@ -2397,4 +2399,93 @@
   .reading-feature .reading-now small { font-size: 21px; }
   .reading-feature__link { grid-column: 1 / -1; justify-self: start; }
   .group-section-nav { gap: 22px; }
+}
+
+:host-context([data-theme='dark']) .topbar {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .breadcrumb a,
+:host-context([data-theme='dark']) .breadcrumb strong {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .panel-label,
+:host-context([data-theme='dark']) .goal-percentage-control output,
+:host-context([data-theme='dark']) .chapter-stepper > span,
+:host-context([data-theme='dark']) .comment-progress-slider output,
+:host-context([data-theme='dark']) .comment-progress-info strong {
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .goal-deadline {
+  border-color: var(--bv-border);
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .goal-create-form label,
+:host-context([data-theme='dark']) .comment-progress-control > label {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .goal-create-form input[readonly] {
+  border-color: var(--bv-border);
+  background: var(--bv-surface);
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .deadline-text small,
+:host-context([data-theme='dark']) .goal-history-item small,
+:host-context([data-theme='dark']) .member-total,
+:host-context([data-theme='dark']) .comment-author span,
+:host-context([data-theme='dark']) .page-footer {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .deadline-text strong,
+:host-context([data-theme='dark']) .goal-history-item strong,
+:host-context([data-theme='dark']) .member-profile-link {
+  color: var(--bv-text);
+}
+
+:host-context([data-theme='dark']) .progress-caption {
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark']) .progress-caption strong,
+:host-context([data-theme='dark']) .conversation-heading h2 span {
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .progress-track {
+  background: var(--bv-surface);
+}
+
+:host-context([data-theme='dark']) .status-badge {
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
+}
+
+:host-context([data-theme='dark']) .status-badge > span {
+  background: var(--bv-success);
+}
+
+:host-context([data-theme='dark']) .participant-badge {
+  background: var(--bv-success-soft);
+  color: var(--bv-success);
+}
+
+:host-context([data-theme='dark']) .creator-badge {
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary);
+}
+
+:host-context([data-theme='dark']) .comment-action-button--danger {
+  border-color: var(--bv-danger);
+  color: var(--bv-danger);
+}
+
+:host-context([data-theme='dark']) .member-success {
+  color: var(--bv-success);
 }
