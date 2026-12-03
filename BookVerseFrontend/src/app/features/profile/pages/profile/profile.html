@@ -1167,11 +1167,79 @@
           </div>
 
           <div class="secondary-cards secondary-cards--profile">
+            <div class="profile-left-column">
             <app-favorite-stories
               [userId]="user.idExternal"
               [editable]="canEditProfile()"
             />
 
+            <article class="profile-review-card" aria-labelledby="profile-reviews-heading">
+              <header class="profile-review-heading">
+                <h3 id="profile-reviews-heading">Mis reseñas</h3>
+                @if (profileReviews().length > 0) {
+                  <span>{{ profileReviewIndex() + 1 }} de {{ profileReviews().length }}</span>
+                }
+              </header>
+
+              @if (profileReviewsLoading()) {
+                <p class="profile-list-state" role="status">Cargando reseñas…</p>
+              } @else if (profileReviewsError()) {
+                <p class="profile-list-state profile-list-error" role="alert">
+                  {{ profileReviewsError() }}
+                </p>
+              } @else if (profileReviews()[profileReviewIndex()]; as entry) {
+                <div class="profile-review-carousel">
+                  <button
+                    type="button"
+                    class="profile-list-arrow profile-carousel-arrow"
+                    aria-label="Ver reseña anterior"
+                    [disabled]="profileReviews().length < 2"
+                    (click)="previousProfileReview()"
+                  >
+                    <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M15 18 9 12 15 6" />
+                    </svg>
+                  </button>
+
+                  <div class="profile-review-content">
+                    <span class="profile-review-type">
+                      {{ entry.work.kind === 'book' ? 'Libro' : 'Historia' }}
+                    </span>
+                    <h4>{{ entry.work.title }}</h4>
+                    <p class="profile-review-author">{{ entry.work.author }}</p>
+
+                    <p class="profile-review-rating" [attr.aria-label]="entry.review.rating + ' de 5 estrellas'">
+                      {{ '★'.repeat(entry.review.rating) }}{{ '☆'.repeat(5 - entry.review.rating) }}
+                      <span>{{ entry.review.rating }}/5</span>
+                    </p>
+
+                    <p class="profile-review-excerpt">{{ entry.review.content }}</p>
+
+                    <div class="profile-review-footer">
+                      <span>Publicada el {{ entry.review.createdAt | date:'dd/MM/yyyy' }}</span>
+                      <a [routerLink]="['/reviews', entry.review.reviewId]">Ver reseña →</a>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="profile-list-arrow profile-carousel-arrow"
+                    aria-label="Ver siguiente reseña"
+                    [disabled]="profileReviews().length < 2"
+                    (click)="nextProfileReview()"
+                  >
+                    <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <p class="profile-list-state">Todavía no hay reseñas para mostrar.</p>
+              }
+            </article>
+            </div>
+
+            <div class="profile-right-column">
             <article class="profile-lists-card">
               <section class="profile-list-section" aria-labelledby="profile-stories-heading">
                 <header class="profile-list-heading">
@@ -1239,7 +1307,9 @@
                 }
               </section>
 
-              <div class="profile-list-divider"></div>
+            </article>
+
+            <article class="profile-lists-card">
 
               <section class="profile-list-section" aria-labelledby="profile-groups-heading">
                 <header class="profile-list-heading">
@@ -1337,6 +1407,7 @@
                 }
               </section>
             </article>
+            </div>
           </div>
 
           @if (activityError()) {
