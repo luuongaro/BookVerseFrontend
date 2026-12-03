@@ -2431,9 +2431,39 @@ a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; 
   text-align: center;
 }
 
+.secondary-cards--profile .profile-list-state {
+  width: 100%;
+  margin: 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f7f3fb;
+  color: #797486;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: left;
+}
+
 .profile-review-card > .profile-list-state {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  text-align: center;
+  margin: auto 0;
+}
+
+.profile-right-column .profile-list-section > .profile-list-state {
+  align-self: center;
+  justify-self: stretch;
+  text-align: left;
+}
+
+.secondary-cards--profile .profile-list-state.profile-list-error {
+  color: #a44d68;
+}
+
+:host-context([data-theme='dark']) .secondary-cards--profile .profile-list-state {
+  background: var(--bv-surface-soft);
+  color: var(--bv-text-muted);
+}
+
+:host-context([data-theme='dark'])
+  .secondary-cards--profile
+  .profile-list-state.profile-list-error {
+  color: var(--bv-danger);
 }
