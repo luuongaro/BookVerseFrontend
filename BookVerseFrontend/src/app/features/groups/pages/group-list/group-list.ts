@@ -113,7 +113,35 @@ export class GroupList implements OnInit {
     this.discoverError = '';
     this.readingGroupsService.requestMembership(group.idExternal).subscribe({
       next: () => { group.membershipState = 'JOIN_REQUEST_PENDING'; this.requestingId = ''; this.changeDetector.markForCheck(); },
-      error: () => { this.discoverError = 'No pudimos enviar la solicitud. Intentá de nuevo.'; this.requestingId = ''; this.changeDetector.markForCheck(); },
+      error: (error) => {
+        this.requestingId = '';
+
+        const responseMessage = (
+          error.error as { message?: unknown } | null
+        )?.message;
+
+        const message =
+          typeof responseMessage === 'string' ? responseMessage : '';
+
+        const wasRemoved = message.includes('removed user cannot rejoin');
+
+        if (error.status === 409) {
+          // Vuelve a consultar el estado real: miembro,
+          // solicitud pendiente o invitación pendiente.
+          this.discoverLoaded = false;
+          this.loadDiscover();
+          return;
+        }
+
+        this.discoverError =
+          error.status === 403 && wasRemoved
+            ? 'No podés volver a solicitar acceso a este grupo porque te removieron.'
+            : error.status === 403
+              ? 'No tenés permiso para solicitar acceso a este grupo.'
+              : 'No pudimos enviar la solicitud. Intentá de nuevo.';
+
+        this.changeDetector.markForCheck();
+      },
     });
   }
 

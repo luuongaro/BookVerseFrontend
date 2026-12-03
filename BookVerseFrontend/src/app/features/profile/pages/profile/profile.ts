@@ -426,6 +426,22 @@ export class Profile implements OnInit {
           this.profileDiscoveryById.set(
             new Map(groups.map((group) => [group.idExternal, group])),
           );
+
+          const selectedGroup = this.selectedProfileGroup();
+
+          if (selectedGroup) {
+            const refreshedGroup = this.profileDiscoveryById().get(
+              selectedGroup.idExternal,
+            );
+
+            if (refreshedGroup?.membershipState === 'MEMBER') {
+              this.closeProfileGroupDialog();
+              void this.router.navigate(['/groups', refreshedGroup.idExternal]);
+            } else if (refreshedGroup) {
+              this.selectedProfileGroup.set(refreshedGroup);
+            }
+          }
+
           this.profileDiscoveryLoading.set(false);
           this.profileGroupDialogLoading.set(false);
 
@@ -508,11 +524,34 @@ export class Profile implements OnInit {
 
         this.selectedProfileGroup.set(updatedGroup);
       },
-      error: () => {
+      error: (error) => {
         this.requestingProfileGroupId.set('');
+
+        const responseMessage = (
+          error.error as { message?: unknown } | null
+        )?.message;
+
+        const message =
+          typeof responseMessage === 'string' ? responseMessage : '';
+
+        const hasPendingProcess = message.includes('pending membership process');
+        const wasRemoved = message.includes('removed user cannot rejoin');
+
         this.profileGroupActionError.set(
-          'No pudimos enviar la solicitud. Intentá de nuevo.',
+          error.status === 409 && hasPendingProcess
+            ? 'Ya hay un proceso de acceso pendiente para este grupo.'
+            : error.status === 409
+              ? 'Ya pertenecés a este grupo.'
+              : error.status === 403 && wasRemoved
+                ? 'Te removieron de este grupo y no podés volver a solicitar acceso.'
+                : error.status === 403
+                  ? 'No tenés permiso para solicitar acceso a este grupo.'
+                  : 'No pudimos enviar la solicitud. Intentá de nuevo.',
         );
+
+        if (error.status === 409) {
+          this.loadProfileGroupDiscovery();
+        }
       },
     });
   }
@@ -1313,18 +1352,22 @@ export class Profile implements OnInit {
             error.error as { message?: unknown } | null
           )?.message;
 
-          const hasPendingRequest =
-            typeof responseMessage === 'string' &&
-            responseMessage.includes('pending membership process');
+          const message =
+            typeof responseMessage === 'string' ? responseMessage : '';
+
+          const hasPendingProcess = message.includes('pending membership process');
+          const wasRemoved = message.includes('removed user cannot rejoin');
 
           this.groupsError.set(
-            error.status === 409 && hasPendingRequest
-              ? 'Este usuario ya tiene una solicitud pendiente para este grupo.'
+            error.status === 409 && hasPendingProcess
+              ? 'Ya hay un proceso de acceso pendiente para este grupo.'
               : error.status === 409
                 ? 'Este usuario ya pertenece al grupo.'
-                : error.status === 403
-                  ? 'No se puede invitar a este usuario al grupo.'
-                  : 'No pudimos enviar la invitación. Intentá de nuevo.',
+                : error.status === 403 && wasRemoved
+                  ? 'Este usuario fue removido del grupo y no puede volver a ingresar.'
+                  : error.status === 403
+                    ? 'No tenés permisos para invitar a este usuario al grupo.'
+                    : 'No pudimos enviar la invitación. Intentá de nuevo.',
           );
         },
       });

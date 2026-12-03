@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { API_URL } from '../../../../core/api/api.config';
 
 interface Relationship { id: string | null; state: 'NONE' | 'OUTGOING' | 'INCOMING' | 'FRIENDS'; }
@@ -24,7 +24,21 @@ export class FriendAction implements OnChanges {
     const id = this.userId; this.busy.set(true); this.error.set('');
     this.http.post<Relationship>(`${API_URL}/friendships/users/${encodeURIComponent(id)}`, {}).subscribe({
       next: value => { if (this.userId === id) this.relationship.set(value); this.busy.set(false); },
-      error: () => { this.busy.set(false); if (this.userId === id) this.error.set('No pudimos enviar la solicitud. Intentá de nuevo.'); },
+      error: (error: HttpErrorResponse) => {
+        this.busy.set(false);
+        if (this.userId !== id) return;
+
+        if (error.status === 409) {
+          this.load();
+          return;
+        }
+
+        this.error.set(
+          error.status === 404
+            ? 'Este perfil ya no está disponible.'
+            : 'No pudimos enviar la solicitud. Intentá de nuevo.',
+        );
+      },
     });
   }
 }
