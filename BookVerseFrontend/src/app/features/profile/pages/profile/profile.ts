@@ -1,4 +1,5 @@
 import { UserAvatar } from '../../../../shared/components/user-avatar/user-avatar';
+import { DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -48,6 +49,11 @@ import { PROFILE_COVERS } from '../../models/profile-covers';
 import { PROFILE_AVATARS, profileAvatar } from '../../models/profile-avatars';
 import { StoryResponse } from '../../../stories/models/story-response';
 import { StoryService } from '../../../stories/services/story.services';
+import { Review } from '../../../reviews/models/review.model';
+import {
+  ReviewWork,
+  ReviewWorkService,
+} from '../../../reviews/services/review-work.service';
 import { UserService } from '../../services/user.service';
 import { SendTip } from '../../../tips/components/send-tip/send-tip';
 import { ProfileBadge } from '../../components/profile-badge/profile-badge';
@@ -77,6 +83,11 @@ interface ProfileGroupCardItem {
   memberCount: number | null;
 }
 
+interface ProfileReviewCardItem {
+  review: Review;
+  work: ReviewWork;
+}
+
 interface ProfileStoryPageResult {
   number: number;
   last: boolean;
@@ -84,7 +95,7 @@ interface ProfileStoryPageResult {
 }
 
 @Component({
-  imports: [UserAvatar, RouterLink, FormsModule, FavoriteStories, SendTip, ProfileBadge, FriendAction],
+  imports: [DatePipe, UserAvatar, RouterLink, FormsModule, FavoriteStories, SendTip, ProfileBadge, FriendAction],
   selector: 'app-profile',
   styleUrls: [
     './profile.css',
@@ -101,6 +112,7 @@ export class Profile implements OnInit {
   private readonly groupsService = inject(ReadingGroupsService);
   private readonly membersService = inject(GroupMembersService);
   private readonly storyService = inject(StoryService);
+  private readonly reviewWorkService = inject(ReviewWorkService);
   private readonly subscriptionService = inject(SubscriptionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload = new Subject<void>();
@@ -110,6 +122,7 @@ export class Profile implements OnInit {
   private subscriptionRequest?: Subscription;
   private profileStoriesRequest?: Subscription;
   private profileGroupsRequest?: Subscription;
+  private profileReviewsRequest?: Subscription;
   private pendingProfileGroupOpen: ProfileGroupCardItem | null = null;
   private savedCoverIndex = 0;
   private savedAvatarIndex: number | null = null;
@@ -163,6 +176,10 @@ export class Profile implements OnInit {
   readonly profileGroupIndex = signal(0);
   readonly profileGroupsLoading = signal(false);
   readonly profileGroupsError = signal('');
+  readonly profileReviews = signal<ProfileReviewCardItem[]>([]);
+  readonly profileReviewIndex = signal(0);
+  readonly profileReviewsLoading = signal(false);
+  readonly profileReviewsError = signal('');
   readonly selectedProfileGroup = signal<DiscoveredGroup | null>(null);
   readonly profileGroupDialogLoading = signal(false);
   readonly profileGroupDialogError = signal('');
@@ -278,6 +295,7 @@ export class Profile implements OnInit {
           this.subscriptionRequest?.unsubscribe();
           this.profileStoriesRequest?.unsubscribe();
           this.profileGroupsRequest?.unsubscribe();
+          this.profileReviewsRequest?.unsubscribe();
           this.viewedUser.set(null);
           this.isPublicView.set(params.has('id'));
           this.loading.set(true);
@@ -296,6 +314,10 @@ export class Profile implements OnInit {
           this.profileGroupIndex.set(0);
           this.profileGroupsLoading.set(false);
           this.profileGroupsError.set('');
+          this.profileReviews.set([]);
+          this.profileReviewIndex.set(0);
+          this.profileReviewsLoading.set(false);
+          this.profileReviewsError.set('');
           this.selectedCoverIndex = this.savedCoverIndex = 0;
           this.selectedAvatarIndex = this.savedAvatarIndex = null;
           this.readingCounts.set({ wantToRead: '…', inProgress: '…', finished: '…' });
@@ -345,6 +367,8 @@ export class Profile implements OnInit {
   }
 
   private loadProfileHighlights(userId: string): void {
+    this.loadProfileReviews(userId);
+
     this.profileStoriesLoading.set(true);
     this.profileStoryIndex.set(0);
     this.profileStoriesError.set('');
@@ -410,6 +434,45 @@ export class Profile implements OnInit {
         error: () => {
           this.profileGroupsError.set('No pudimos cargar los grupos.');
           this.profileGroupsLoading.set(false);
+        },
+      });
+  }
+
+  private loadProfileReviews(userId: string): void {
+    this.profileReviewsLoading.set(true);
+    this.profileReviewIndex.set(0);
+    this.profileReviewsError.set('');
+
+    this.profileReviewsRequest = this.users
+      .getProfileReviews(userId)
+      .pipe(
+        switchMap((reviews) =>
+          this.reviewWorkService.resolveAll(reviews).pipe(
+            map((works) => {
+              const workByKey = new Map(works.map((work) => [work.key, work]));
+
+              return reviews.flatMap((review) => {
+                const id = review.bookId ?? review.storyId;
+                if (!id) return [];
+
+                const kind = review.bookId ? 'book' : 'story';
+                const work = workByKey.get(`${kind}:${id}`);
+
+                return work ? [{ review, work }] : [];
+              });
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (reviews) => {
+          this.profileReviews.set(reviews);
+          this.profileReviewsLoading.set(false);
+        },
+        error: () => {
+          this.profileReviewsError.set('No pudimos cargar las reseñas.');
+          this.profileReviewsLoading.set(false);
         },
       });
   }
@@ -590,6 +653,20 @@ export class Profile implements OnInit {
     if (total < 2) return;
 
     this.profileGroupIndex.update((index) => (index - 1 + total) % total);
+  }
+
+  nextProfileReview(): void {
+    const total = this.profileReviews().length;
+    if (total < 2) return;
+
+    this.profileReviewIndex.update((index) => (index + 1) % total);
+  }
+
+  previousProfileReview(): void {
+    const total = this.profileReviews().length;
+    if (total < 2) return;
+
+    this.profileReviewIndex.update((index) => (index - 1 + total) % total);
   }
 
   private loadMySubscription(): void {

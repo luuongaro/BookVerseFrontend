@@ -16,6 +16,7 @@ import {
   UserProfileStory,
 } from '../models/user-profile.model';
 import { Book } from '../../books/models/book.model';
+import { Review } from '../../reviews/models/review.model';
 import { PageResponse } from '../../stories/models/page-response';
 import type { BadgeId } from '../components/profile-badge/profile-badge';
 
@@ -117,6 +118,12 @@ export class UserService {
       {
         params: { page, size: 12 },
       },
+    );
+  }
+
+  getProfileReviews(id: string): Observable<Review[]> {
+    return this.http.get<Review[]>(
+      `${API_URL}/users/profiles/${encodeURIComponent(id)}/reviews`,
     );
   }
 
