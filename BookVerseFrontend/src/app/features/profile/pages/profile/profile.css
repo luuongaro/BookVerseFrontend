@@ -2430,3 +2430,10 @@ a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; 
   justify-self: center;
   text-align: center;
 }
+
+.profile-review-card > .profile-list-state {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
