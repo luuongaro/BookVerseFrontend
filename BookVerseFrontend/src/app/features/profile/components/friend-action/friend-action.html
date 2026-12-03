@@ -1,7 +1,20 @@
 @if (relationship(); as friend) {
   @if (friend.state === 'NONE') { <button type="button" [disabled]="busy()" (click)="send()">{{ busy() ? 'Enviando…' : 'Agregar a amigos' }}</button> }
-  @else if (friend.state === 'OUTGOING') { <span>Solicitud enviada</span> }
+  @else if (friend.state === 'OUTGOING') {
+    <span class="friend-request-status" role="status">
+      <span class="friend-request-status__icon" aria-hidden="true">✓</span>
+      <span class="friend-request-status__copy">
+        <strong>Solicitud de amistad enviada</strong>
+        <small>Pendiente de respuesta</small>
+      </span>
+    </span>
+  }
   @else if (friend.state === 'INCOMING') { <span>Solicitud recibida · Revisá Notificaciones</span> }
-  @else { <span>Amigos</span> }
+  @else {
+    <span class="friend-status" role="status">
+      <span class="friend-status__icon" aria-hidden="true">✓</span>
+      <span class="friend-status__label">Amigos</span>
+    </span>
+  }
 }
 @if (error()) { <p role="alert">{{ error() }} <button type="button" (click)="load()">Reintentar</button></p> }

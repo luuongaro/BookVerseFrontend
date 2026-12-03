@@ -18,3 +18,80 @@ button:focus-visible {
 span {
   color: var(--bv-primary-hover);
 }
+
+:host {
+  display: flex;
+  align-items: center;
+}
+
+.friend-request-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 7px 13px;
+  border: 1px solid var(--bv-border);
+  border-radius: 12px;
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+}
+
+.friend-request-status__icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bv-surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.friend-request-status__copy {
+  display: grid;
+  gap: 2px;
+}
+
+.friend-request-status__copy strong {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.friend-request-status__copy small {
+  color: var(--bv-text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.friend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--bv-border);
+  border-radius: 12px;
+  background: var(--bv-surface-soft);
+  color: var(--bv-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.friend-status__icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.friend-status__label {
+  color: inherit;
+  font-size: inherit;
+}

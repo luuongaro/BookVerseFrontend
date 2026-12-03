@@ -11,6 +11,7 @@ import {
 import {
   ProfileActivity,
   ProfileAppearance,
+  PublicProfileGroup,
   UserProfile,
   UserProfileStory,
 } from '../models/user-profile.model';
@@ -178,6 +179,12 @@ export class UserService {
     return this.http.get<PageResponse<UserProfileStory>>(
       `${API_URL}/users/profiles/${encodeURIComponent(id)}/stories`,
       { params: { page, size: 12 } },
+    );
+  }
+
+  getProfileGroups(id: string): Observable<PublicProfileGroup[]> {
+    return this.http.get<PublicProfileGroup[]>(
+      `${API_URL}/users/profiles/${encodeURIComponent(id)}/groups`,
     );
   }
 

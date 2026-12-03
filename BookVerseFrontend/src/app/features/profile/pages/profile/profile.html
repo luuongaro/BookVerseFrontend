@@ -1011,47 +1011,106 @@
           <p class="profile-state profile-success" role="status">{{ groupMessage() }}</p>
         }
         @if (showGroupPicker()) {
-          <section class="group-picker" aria-label="Agregar usuario a un grupo">
-            @if (groupsLoading()) {
-              <p role="status">Cargando tus grupos…</p>
-            } @else {
-              @if (groupsError()) {
-                <p class="profile-error" role="alert">{{ groupsError() }}</p>
-              }
-              @if (groups().length) {
-                <label for="profile-group">Grupo de lectura</label>
-                <select id="profile-group" [(ngModel)]="selectedGroupId" [disabled]="adding()">
-                  <option value="" disabled>Elegí un grupo</option>
-                  @for (group of groups(); track group.idExternal) {
-                    <option [value]="group.idExternal">{{ group.name }}</option>
-                  }
-                </select>
+          <div
+            class="group-picker-backdrop"
+            role="presentation"
+            (click)="showGroupPicker.set(false)"
+          >
+            <section
+              class="group-picker-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="group-picker-title"
+              (click)="$event.stopPropagation()"
+              (keydown.escape)="showGroupPicker.set(false)"
+            >
+              <header class="group-picker-header">
+                <div>
+                  <p class="eyebrow">INVITACIÓN A GRUPO</p>
+                  <h2 id="group-picker-title">
+                    Invitar a {{ viewedUser()?.username }}
+                  </h2>
+                  <p>Elegí uno de tus grupos de lectura para enviarle una invitación.</p>
+                </div>
+
                 <button
                   type="button"
-                  class="profile-button profile-primary"
-                  (click)="addToGroup()"
-                  [disabled]="!selectedGroupId || adding()"
+                  class="group-picker-close"
+                  aria-label="Cerrar"
+                  (click)="showGroupPicker.set(false)"
+                  [disabled]="adding()"
                 >
-                  {{ adding() ? 'Agregando…' : 'Agregar' }}
+                  ×
                 </button>
-              } @else if (!groupsError()) {
-                <p>No tenés grupos activos creados por vos.</p>
-                <a routerLink="/groups/new">Crear un grupo</a>
+              </header>
+
+              @if (groupsLoading()) {
+                <p class="group-picker-loading" role="status">Cargando tus grupos…</p>
+              } @else if (groupsError()) {
+                <div class="group-picker-error">
+                  <p role="alert">{{ groupsError() }}</p>
+                </div>
+              } @else if (groups().length) {
+                <div class="group-picker-form">
+                  <label for="profile-group">Grupo de lectura</label>
+                  <select
+                    id="profile-group"
+                    [(ngModel)]="selectedGroupId"
+                    [disabled]="adding()"
+                  >
+                    <option value="" disabled>Elegí un grupo</option>
+                    @for (group of groups(); track group.idExternal) {
+                      <option [value]="group.idExternal">{{ group.name }}</option>
+                    }
+                  </select>
+
+                  <p>La invitación quedará pendiente hasta que la otra persona responda.</p>
+
+                  <div class="group-picker-actions">
+                    <button
+                      type="button"
+                      class="profile-button"
+                      (click)="showGroupPicker.set(false)"
+                      [disabled]="adding()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-button profile-primary"
+                      (click)="addToGroup()"
+                      [disabled]="!selectedGroupId || adding()"
+                    >
+                      {{ adding() ? 'Enviando…' : 'Enviar invitación' }}
+                    </button>
+                  </div>
+                </div>
               } @else {
-                <button class="profile-button" type="button" (click)="openGroupPicker()">
-                  Reintentar
-                </button>
+                <div class="group-picker-empty">
+                  <span class="group-picker-empty-icon" aria-hidden="true">✦</span>
+                  <h3>Todavía no tenés grupos para invitar</h3>
+                  <p>Creá un grupo de lectura y después vas a poder invitar a esta persona.</p>
+
+                  <div class="group-picker-actions">
+                    <button
+                      type="button"
+                      class="profile-button"
+                      (click)="showGroupPicker.set(false)"
+                    >
+                      Cerrar
+                    </button>
+                    <a
+                      class="profile-button profile-primary"
+                      routerLink="/groups/new"
+                      (click)="showGroupPicker.set(false)"
+                    >
+                      Crear un grupo
+                    </a>
+                  </div>
+                </div>
               }
-            }
-            <button
-              class="profile-button"
-              type="button"
-              (click)="showGroupPicker.set(false)"
-              [disabled]="adding()"
-            >
-              Cerrar
-            </button>
-          </section>
+            </section>
+          </div>
         }
 
         <section class="activity-section" aria-label="Actividad lectora">
@@ -1232,9 +1291,14 @@
                       </span>
 
                       <div class="profile-group-info">
-                        <a class="profile-list-title" [routerLink]="['/groups', group.idExternal]">
+                        <button
+                          type="button"
+                          class="profile-list-title profile-group-open"
+                          [disabled]="profileGroupDialogLoading()"
+                          (click)="openProfileGroup(group)"
+                        >
                           {{ group.name }}
-                        </a>
+                        </button>
                         @if (group.memberCount === null) {
                           <small>Miembros no disponibles</small>
                         } @else {
@@ -1261,6 +1325,16 @@
                 } @else {
                   <p class="profile-list-state">Todavía no participa en grupos de lectura.</p>
                 }
+
+                @if (profileGroupDialogLoading()) {
+                  <p class="profile-list-state" role="status">Consultando acceso al grupo…</p>
+                }
+
+                @if (profileGroupDialogError()) {
+                  <p class="profile-list-state profile-list-error" role="alert">
+                    {{ profileGroupDialogError() }}
+                  </p>
+                }
               </section>
             </article>
           </div>
@@ -1282,4 +1356,93 @@
       }
     </main>
   </div>
+
+  @if (selectedProfileGroup(); as group) {
+    <div class="profile-group-dialog-backdrop" (click)="closeProfileGroupDialog()">
+      <section
+        class="profile-group-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-group-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="profile-group-dialog-close"
+          aria-label="Cerrar"
+          (click)="closeProfileGroupDialog()"
+        >
+          ×
+        </button>
+
+        <div class="profile-group-dialog-banner">
+          @if (!group.activeReadingCycle) {
+            GRUPO DE LECTURA
+          } @else if (group.activeReadingCycle.storyId) {
+            GRUPO DE LECTURA DE HISTORIA
+          } @else {
+            GRUPO DE LECTURA DE LIBRO
+          }
+        </div>
+
+        <div class="profile-group-dialog-content">
+          <p class="profile-group-dialog-type">
+            @if (!group.activeReadingCycle) {
+              LECTURA POR DEFINIR
+            } @else if (group.activeReadingCycle.storyId) {
+              HISTORIA DE LA COMUNIDAD
+            } @else {
+              LIBRO PUBLICADO
+            }
+          </p>
+
+          <h2 id="profile-group-dialog-title">{{ group.name }}</h2>
+
+          <p class="profile-group-dialog-description">
+            {{
+              !group.activeReadingCycle
+                ? 'Este grupo todavía no tiene una lectura planificada.'
+                : group.activeContentTitle ||
+                  'Un espacio para compartir lecturas, ideas y conversaciones.'
+            }}
+          </p>
+
+          <div class="profile-group-dialog-members">
+            <span>INTEGRANTES</span>
+            <strong>
+              {{ group.activeMembersCount }}
+              {{ group.activeMembersCount === 1 ? 'integrante' : 'integrantes' }}
+            </strong>
+          </div>
+
+          @if (profileGroupActionError()) {
+            <p class="profile-list-error" role="alert">
+              {{ profileGroupActionError() }}
+            </p>
+          }
+
+          <div class="profile-group-dialog-actions">
+            @if (group.membershipState === 'NOT_MEMBER') {
+              <button
+                type="button"
+                [disabled]="requestingProfileGroupId() === group.idExternal"
+                (click)="requestProfileGroupAccess()"
+              >
+                {{
+                  requestingProfileGroupId() === group.idExternal
+                    ? 'Enviando…'
+                    : 'Solicitar acceso'
+                }}
+                <span aria-hidden="true">→</span>
+              </button>
+            } @else if (group.membershipState === 'JOIN_REQUEST_PENDING') {
+              <span>Solicitud enviada</span>
+            } @else if (group.membershipState === 'INVITATION_PENDING') {
+              <span>Tenés una invitación pendiente. Revisá Notificaciones.</span>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  }
 </div>
