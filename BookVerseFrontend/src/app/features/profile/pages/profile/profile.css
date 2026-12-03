@@ -2008,15 +2008,12 @@ a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; 
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--bv-primary-hover);
-  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .profile-group-open:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .profile-group-open:focus-visible,
