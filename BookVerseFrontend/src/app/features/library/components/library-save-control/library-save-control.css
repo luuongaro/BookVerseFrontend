@@ -107,3 +107,7 @@ p {
   outline-color: var(--bv-primary);
 }
 
+app-reading-state-select + button {
+  align-self: flex-end;
+}
+
