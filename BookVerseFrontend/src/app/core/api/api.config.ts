@@ -27,7 +27,7 @@ export function apiError(error: unknown): string {
     case 404:
       return 'No encontramos el recurso solicitado.';
     case 409:
-      return 'Ya publicaste una reseña para esta obra.';
+      return 'No pudimos completar la operación porque el estado actual cambió. Actualizá e intentá nuevamente.';
     case 400:
       return 'Revisá los datos ingresados e intentá nuevamente.';
     default:
