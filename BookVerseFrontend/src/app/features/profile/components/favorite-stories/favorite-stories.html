@@ -20,7 +20,7 @@
     <div class="favorite-carousel" aria-live="polite">
       <button
         type="button"
-        class="carousel-arrow"
+        class="carousel-arrow profile-carousel-arrow"
         aria-label="Ver favorito anterior"
         [disabled]="favorites().length < 2 || !!removing()"
         (click)="previous()"
@@ -92,7 +92,7 @@
 
       <button
         type="button"
-        class="carousel-arrow"
+        class="carousel-arrow profile-carousel-arrow"
         aria-label="Ver siguiente favorito"
         [disabled]="favorites().length < 2 || !!removing()"
         (click)="next()"
@@ -103,10 +103,7 @@
       </button>
     </div>
   } @else {
-    <p class="favorites-empty">
-      Todavía no hay favoritos por aquí. Cuando una historia o un libro se marque con el corazón,
-      aparecerá en este rincón.
-    </p>
+    <p class="favorites-empty">Todavía no hay favoritos para mostrar.</p>
   }
 
   @if (actionError()) {

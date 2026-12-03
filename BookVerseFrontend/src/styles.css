@@ -85,3 +85,58 @@ body {
   background: linear-gradient(135deg, #e6ced8, #ccabbf);
   color: #724c64;
 }
+
+.profile-carousel-arrow,
+.profile-carousel-arrow:focus {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c7a1e2;
+  border-radius: 50%;
+  background: #fff;
+  color: #8064a9;
+  line-height: 0;
+  box-shadow: 0 6px 16px rgb(80 52 108 / 14%);
+  cursor: pointer;
+}
+
+.profile-carousel-arrow .carousel-arrow-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  margin: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: none;
+}
+
+.profile-carousel-arrow:hover:not(:disabled) {
+  background: #f3eef9;
+}
+
+.profile-carousel-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.profile-carousel-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+[data-theme='dark'] .profile-carousel-arrow {
+  border-color: #c58af0;
+  background: #2f1d3a;
+  color: #c58af0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
+}
+
+[data-theme='dark'] .profile-carousel-arrow:hover:not(:disabled) {
+  background: #422650;
+}

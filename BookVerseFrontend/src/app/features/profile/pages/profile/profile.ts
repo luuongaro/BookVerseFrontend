@@ -21,11 +21,14 @@ import {
   catchError,
   combineLatest,
   expand,
+  from,
   forkJoin,
   map,
+  mergeMap,
   of,
   startWith,
   switchMap,
+  tap,
   toArray,
 } from 'rxjs';
 import { GroupMember } from '../../../groups/models/group-member.model';
@@ -392,14 +395,24 @@ export class Profile implements OnInit {
           ).values(),
         ]),
         switchMap((memberships) => {
-          if (memberships.length === 0) return of([]);
+          const groups: ProfileGroupCardItem[] = memberships.map(
+            (membership) => ({
+              idExternal: membership.groupId,
+              name: membership.groupName,
+              memberCount: null,
+            }),
+          );
 
-          return forkJoin(
-            memberships.map((membership) =>
+          this.profileGroups.set(groups);
+          this.profileGroupsLoading.set(false);
+
+          if (memberships.length === 0) return EMPTY;
+
+          return from(memberships).pipe(
+            mergeMap((membership) =>
               this.membersService.getActiveByGroup(membership.groupId).pipe(
                 map((members) => ({
                   idExternal: membership.groupId,
-                  name: membership.groupName,
                   memberCount: members.filter(
                     (member) => member.status === 'ACTIVE',
                   ).length,
@@ -407,21 +420,25 @@ export class Profile implements OnInit {
                 catchError(() =>
                   of({
                     idExternal: membership.groupId,
-                    name: membership.groupName,
                     memberCount: null,
                   }),
                 ),
               ),
             ),
+            tap(({ idExternal, memberCount }) => {
+              this.profileGroups.update((currentGroups) =>
+                currentGroups.map((group) =>
+                  group.idExternal === idExternal
+                    ? { ...group, memberCount }
+                    : group,
+                ),
+              );
+            }),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (groups) => {
-          this.profileGroups.set(groups);
-          this.profileGroupsLoading.set(false);
-        },
         error: () => {
           this.profileGroupsError.set('No pudimos cargar los grupos.');
           this.profileGroupsLoading.set(false);

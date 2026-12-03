@@ -344,10 +344,22 @@ a:focus-visible {
 
 .favorites-heading {
   margin-bottom: 4px;
+  padding-top: 12px;
 }
 
 .favorites-heading h2 {
-  font-size: 30px;
+  margin: 0;
+  color: #7968b1;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+:host-context([data-theme='dark']) .favorites-heading h2 {
+  color: var(--bv-primary);
 }
 
 .favorite-carousel {
@@ -764,5 +776,41 @@ a:focus-visible {
     width: 20px;
     height: 20px;
   }
+}
+
+:host .carousel-arrow.profile-carousel-arrow,
+:host .profile-carousel-arrow {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c7a1e2;
+  border-radius: 50%;
+  background: #fff;
+  color: #8064a9;
+  box-shadow: 0 6px 16px rgb(80 52 108 / 14%);
+  line-height: 0;
+}
+
+:host .profile-carousel-arrow .carousel-arrow-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  margin: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: none;
+}
+
+:host-context([data-theme='dark']) .profile-carousel-arrow {
+  border-color: #c58af0;
+  background: #2f1d3a;
+  color: #c58af0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
 }
 

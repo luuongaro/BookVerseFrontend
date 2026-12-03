@@ -1062,13 +1062,6 @@
               </p>
               <h2>{{ isOwnProfile() ? 'Tu recorrido lector.' : 'Actividad lectora' }}</h2>
             </div>
-            <p class="activity-note">
-              {{
-                isOwnProfile()
-                  ? 'Un resumen de tus lecturas e historias.'
-                  : 'Lecturas e historias de ' + profile.name + '.'
-              }}
-            </p>
           </div>
 
           <div class="reading-cards" aria-label="Estados de lectura">
@@ -1112,9 +1105,6 @@
             <span class="eyebrow">{{
               isOwnProfile() ? 'TAMBIÉN EN TU UNIVERSO' : 'OTRA ACTIVIDAD'
             }}</span>
-            <span class="extra-note">{{
-              isOwnProfile() ? 'Actividad de tu cuenta' : 'Actividad del usuario'
-            }}</span>
           </div>
 
           <div class="secondary-cards secondary-cards--profile">
@@ -1144,7 +1134,7 @@
                   <div class="profile-list-carousel">
                     <button
                       type="button"
-                      class="profile-list-arrow"
+                      class="profile-list-arrow profile-carousel-arrow"
                       aria-label="Ver historia anterior"
                       [disabled]="profileStories().length < 2"
                       (click)="previousProfileStory()"
@@ -1175,7 +1165,7 @@
 
                     <button
                       type="button"
-                      class="profile-list-arrow"
+                      class="profile-list-arrow profile-carousel-arrow"
                       aria-label="Ver siguiente historia"
                       [disabled]="profileStories().length < 2"
                       (click)="nextProfileStory()"
@@ -1212,7 +1202,7 @@
                   <div class="profile-list-carousel">
                     <button
                       type="button"
-                      class="profile-list-arrow"
+                      class="profile-list-arrow profile-carousel-arrow"
                       aria-label="Ver grupo anterior"
                       [disabled]="profileGroups().length < 2"
                       (click)="previousProfileGroup()"
@@ -1258,7 +1248,7 @@
 
                     <button
                       type="button"
-                      class="profile-list-arrow"
+                      class="profile-list-arrow profile-carousel-arrow"
                       aria-label="Ver siguiente grupo"
                       [disabled]="profileGroups().length < 2"
                       (click)="nextProfileGroup()"
@@ -1273,11 +1263,6 @@
                 }
               </section>
             </article>
-          </div>
-
-          <div class="reading-scope">
-            <span aria-hidden="true">✦</span>
-            <span>El resumen incluye libros e historias.</span>
           </div>
 
           @if (activityError()) {
