@@ -153,7 +153,7 @@ describe('Reading goals', () => {
     expect(fixture.nativeElement.textContent).toContain('13 por leer');
     expect(fixture.nativeElement.querySelector('progress').value).toBe(35);
   });
-  it('distinguishes remaining books from the expected reading pace', () => {
+  it('shows remaining books without the reading pace message', () => {
     const fixture = TestBed.createComponent(ReadingGoals);
     fixture.detectChanges();
     http.match(`${API_URL}/reading-goals`).forEach(request => request.flush([{
@@ -162,8 +162,8 @@ describe('Reading goals', () => {
     }]));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('10 por leer');
-    expect(fixture.nativeElement.textContent).toContain('tu ritmo previsto es de 11 libros');
-    expect(fixture.nativeElement.textContent).toContain('Llevás 9 menos');
+    expect(fixture.nativeElement.textContent).not.toContain('ritmo previsto');
+    expect(fixture.nativeElement.textContent).not.toContain('Llevás 9 menos');
   });
 
   it('offers a separate story goal only to readers with saved stories', () => {
