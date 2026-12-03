@@ -25,7 +25,9 @@
         [disabled]="favorites().length < 2 || !!removing()"
         (click)="previous()"
       >
-        <span aria-hidden="true">‹</span>
+        <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18 9 12 15 6" />
+        </svg>
       </button>
 
       <article class="favorite-work">
@@ -66,12 +68,24 @@
               "
               (click)="removeFavorite(favorite)"
             >
-              <span aria-hidden="true">
-                {{ removing() === favorite.idExternal ? '…' : '♥' }}
-              </span>
+              @if (removing() === favorite.idExternal) {
+                <span aria-hidden="true">…</span>
+              } @else {
+                <svg class="favorite-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                  />
+                </svg>
+              }
             </button>
           } @else {
-            <span class="favorite-heart" aria-label="Marcado como favorito">♥</span>
+            <span class="favorite-heart" aria-label="Marcado como favorito">
+              <svg class="favorite-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                />
+              </svg>
+            </span>
           }
         </div>
       </article>
@@ -83,7 +97,9 @@
         [disabled]="favorites().length < 2 || !!removing()"
         (click)="next()"
       >
-        <span aria-hidden="true">›</span>
+        <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
       </button>
     </div>
   } @else {

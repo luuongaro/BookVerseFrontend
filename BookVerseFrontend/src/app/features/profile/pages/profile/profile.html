@@ -1149,7 +1149,9 @@
                       [disabled]="profileStories().length < 2"
                       (click)="previousProfileStory()"
                     >
-                      ‹
+                      <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 18 9 12 15 6" />
+                      </svg>
                     </button>
 
                     <div class="profile-list-entry">
@@ -1178,7 +1180,9 @@
                       [disabled]="profileStories().length < 2"
                       (click)="nextProfileStory()"
                     >
-                      ›
+                      <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
                     </button>
                   </div>
                 } @else {
@@ -1213,7 +1217,9 @@
                       [disabled]="profileGroups().length < 2"
                       (click)="previousProfileGroup()"
                     >
-                      ‹
+                      <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 18 9 12 15 6" />
+                      </svg>
                     </button>
 
                     <div class="profile-list-entry">
@@ -1257,7 +1263,9 @@
                       [disabled]="profileGroups().length < 2"
                       (click)="nextProfileGroup()"
                     >
-                      ›
+                      <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
                     </button>
                   </div>
                 } @else {

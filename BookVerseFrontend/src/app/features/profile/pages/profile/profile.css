@@ -1871,3 +1871,99 @@ a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; 
 .profile-list-state {
   font-size: 12px;
 }
+
+:host-context([data-theme='dark']) .profile-list-arrow {
+  border: 2px solid #c58af0;
+  background: #2f1d3a;
+  color: #c58af0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
+  font-family: Arial, sans-serif;
+  font-weight: 300;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow:hover:not(:disabled) {
+  background: #422650;
+  transform: scale(1.04);
+}
+
+.profile-list-arrow {
+  border: 2px solid #c7a1e2;
+  background: #fff;
+  color: #8064a9;
+  box-shadow: 0 6px 16px rgb(80 52 108 / 14%);
+  font-family: Arial, sans-serif;
+  font-weight: 300;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.profile-list-arrow:hover:not(:disabled) {
+  background: #f3eef9;
+  transform: scale(1.04);
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow {
+  border-color: #c58af0;
+  background: #2f1d3a;
+  color: #c58af0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow:hover:not(:disabled) {
+  background: #422650;
+}
+
+.profile-list-arrow {
+  border: 2px solid #c7a1e2;
+  background: #fff;
+  color: #8064a9;
+  box-shadow: 0 6px 16px rgb(80 52 108 / 14%);
+  font-family: Arial, sans-serif;
+  font-size: initial;
+  font-weight: 300;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.profile-list-arrow:hover:not(:disabled) {
+  background: #f3eef9;
+  transform: scale(1.04);
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow {
+  border-color: #c58af0;
+  background: #2f1d3a;
+  color: #c58af0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow:hover:not(:disabled) {
+  background: #422650;
+}
+
+.profile-list-arrow {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: #8b70bd;
+  cursor: pointer;
+}
+
+.profile-list-arrow .carousel-arrow-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:host-context([data-theme='dark']) .profile-list-arrow {
+  color: #c58af0;
+}
