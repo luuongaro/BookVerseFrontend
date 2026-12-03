@@ -19,9 +19,6 @@
         <progress [value]="goal.percentage" max="100" aria-label="Progreso de la meta anual"></progress>
         <div class="details"><span>{{ goal.percentage | number:'1.0-1' }}% completado</span><span>{{ goal.remainingBooks }} por leer</span></div>
         @if (goal.remainingBooks === 0) { <p>¡Alcanzaste tu meta de lectura!</p> }
-        @else if (goal.differenceFromExpected > 0) { <p>Para esta fecha, tu ritmo previsto es de {{ goal.expectedByToday }} libros. Llevás {{ goal.differenceFromExpected }} más.</p> }
-        @else if (goal.differenceFromExpected < 0) { <p>Para esta fecha, tu ritmo previsto es de {{ goal.expectedByToday }} libros. Llevás {{ -goal.differenceFromExpected }} menos.</p> }
-        @else { <p>Vas al ritmo previsto: {{ goal.expectedByToday }} libros para esta fecha.</p> }
         @if (!editing()) { <button class="secondary" type="button" (click)="editing.set(true)">Editar meta</button> }
       } @else { <h2>Una meta para tus lecturas</h2><p>Elegí cuántos libros te gustaría leer este año.</p> }
       @if (!goal() || editing()) {
