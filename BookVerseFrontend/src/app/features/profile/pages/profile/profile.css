@@ -2002,3 +2002,181 @@ a.reading-card:focus-visible { outline: 3px solid #7562ad; outline-offset: 3px; 
   color: #c58af0;
   box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
 }
+
+.profile-group-open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bv-primary-hover);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-group-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-group-open:focus-visible,
+.profile-group-dialog-close:focus-visible,
+.profile-group-dialog-actions button:focus-visible {
+  outline: 3px solid var(--bv-primary);
+  outline-offset: 3px;
+}
+
+.profile-group-open:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.profile-group-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 15 28 / 62%);
+}
+
+.profile-group-dialog {
+  position: relative;
+  width: min(100%, 620px);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  border: 1px solid var(--bv-border);
+  border-radius: 18px;
+  background: var(--bv-surface);
+  color: var(--bv-text);
+  box-shadow: 0 22px 70px var(--bv-shadow);
+}
+
+.profile-group-dialog-banner {
+  min-height: 112px;
+  padding: 34px 64px 24px 28px;
+  display: flex;
+  align-items: center;
+  border-radius: 17px 17px 0 0;
+  background: var(--bv-primary-soft);
+  color: var(--bv-primary-hover);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.profile-group-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--bv-border);
+  border-radius: 10px;
+  background: var(--bv-surface);
+  color: var(--bv-text-muted);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.profile-group-dialog-content {
+  padding: 26px 28px 30px;
+}
+
+.profile-group-dialog-type,
+.profile-group-dialog-members > span {
+  color: var(--bv-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.profile-group-dialog-content h2 {
+  margin: 8px 0 12px;
+  color: var(--bv-text);
+  font: 38px/1.1 'Libre Caslon Display', Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.profile-group-dialog-description {
+  margin: 0;
+  color: var(--bv-text-muted);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.profile-group-dialog-members {
+  display: grid;
+  gap: 5px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bv-border);
+}
+
+.profile-group-dialog-members strong {
+  color: var(--bv-text);
+  font-size: 15px;
+}
+
+.profile-group-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.profile-group-dialog-actions button {
+  min-height: 48px;
+  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bv-primary);
+  color: var(--bv-on-primary);
+  font: 600 14px 'DM Sans', Arial, sans-serif;
+  cursor: pointer;
+}
+
+.profile-group-dialog-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.profile-group-dialog-actions > span {
+  padding: 10px 14px;
+  border: 1px solid var(--bv-border);
+  border-radius: 10px;
+  background: var(--bv-surface-soft);
+  color: var(--bv-primary-hover);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .profile-group-dialog-backdrop {
+    padding: 12px;
+  }
+
+  .profile-group-dialog-banner {
+    min-height: 90px;
+    padding: 28px 58px 20px 20px;
+  }
+
+  .profile-group-dialog-content {
+    padding: 22px 20px 24px;
+  }
+
+  .profile-group-dialog-content h2 {
+    font-size: 32px;
+  }
+
+  .profile-group-dialog-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}

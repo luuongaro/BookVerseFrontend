@@ -33,7 +33,10 @@ import {
 } from 'rxjs';
 import { GroupMember } from '../../../groups/models/group-member.model';
 import { GroupMembersService } from '../../../groups/services/group-members.service';
-import { ReadingGroupsService } from '../../../groups/services/reading-groups.service';
+import {
+  DiscoveredGroup,
+  ReadingGroupsService,
+} from '../../../groups/services/reading-groups.service';
 import { ReadingGroup } from '../../../groups/models/reading-group.model';
 import { FavoriteStories } from '../../components/favorite-stories/favorite-stories';
 import {
@@ -107,6 +110,7 @@ export class Profile implements OnInit {
   private subscriptionRequest?: Subscription;
   private profileStoriesRequest?: Subscription;
   private profileGroupsRequest?: Subscription;
+  private pendingProfileGroupOpen: ProfileGroupCardItem | null = null;
   private savedCoverIndex = 0;
   private savedAvatarIndex: number | null = null;
   readonly viewedUser = signal<UserProfile | null>(null);
@@ -159,6 +163,15 @@ export class Profile implements OnInit {
   readonly profileGroupIndex = signal(0);
   readonly profileGroupsLoading = signal(false);
   readonly profileGroupsError = signal('');
+  readonly selectedProfileGroup = signal<DiscoveredGroup | null>(null);
+  readonly profileGroupDialogLoading = signal(false);
+  readonly profileGroupDialogError = signal('');
+  readonly profileDiscoveryLoading = signal(false);
+  readonly profileDiscoveryById = signal(
+    new Map<string, DiscoveredGroup>(),
+  );
+  readonly requestingProfileGroupId = signal('');
+  readonly profileGroupActionError = signal('');
   readonly openCreatorListGroupId = signal<string | null>(null);
   readonly currentSubscription = signal<SubscriptionResponse | null>(null);
   readonly subscriptionLoading = signal(false);
@@ -222,6 +235,8 @@ export class Profile implements OnInit {
     return profileAvatar(this.selectedAvatarIndex);
   }
   ngOnInit(): void {
+    this.loadProfileGroupDiscovery();
+
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
@@ -384,66 +399,130 @@ export class Profile implements OnInit {
     this.profileGroupIndex.set(0);
     this.profileGroupsError.set('');
 
-    this.profileGroupsRequest = this.membersService
-      .getActiveByUser(userId)
-      .pipe(
-        map((memberships) => [
-          ...new Map(
-            memberships
-              .filter((membership) => membership.status === 'ACTIVE')
-              .map((membership) => [membership.groupId, membership]),
-          ).values(),
-        ]),
-        switchMap((memberships) => {
-          const groups: ProfileGroupCardItem[] = memberships.map(
-            (membership) => ({
-              idExternal: membership.groupId,
-              name: membership.groupName,
-              memberCount: null,
-            }),
-          );
-
+    this.profileGroupsRequest = this.users
+      .getProfileGroups(userId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (groups) => {
           this.profileGroups.set(groups);
           this.profileGroupsLoading.set(false);
-
-          if (memberships.length === 0) return EMPTY;
-
-          return from(memberships).pipe(
-            mergeMap((membership) =>
-              this.membersService.getActiveByGroup(membership.groupId).pipe(
-                map((members) => ({
-                  idExternal: membership.groupId,
-                  memberCount: members.filter(
-                    (member) => member.status === 'ACTIVE',
-                  ).length,
-                })),
-                catchError(() =>
-                  of({
-                    idExternal: membership.groupId,
-                    memberCount: null,
-                  }),
-                ),
-              ),
-            ),
-            tap(({ idExternal, memberCount }) => {
-              this.profileGroups.update((currentGroups) =>
-                currentGroups.map((group) =>
-                  group.idExternal === idExternal
-                    ? { ...group, memberCount }
-                    : group,
-                ),
-              );
-            }),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
+        },
         error: () => {
           this.profileGroupsError.set('No pudimos cargar los grupos.');
           this.profileGroupsLoading.set(false);
         },
       });
+  }
+
+  private loadProfileGroupDiscovery(): void {
+    this.profileDiscoveryLoading.set(true);
+    this.profileGroupDialogError.set('');
+
+    this.groupsService
+      .discover()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (groups) => {
+          this.profileDiscoveryById.set(
+            new Map(groups.map((group) => [group.idExternal, group])),
+          );
+          this.profileDiscoveryLoading.set(false);
+          this.profileGroupDialogLoading.set(false);
+
+          const pendingGroup = this.pendingProfileGroupOpen;
+          this.pendingProfileGroupOpen = null;
+          if (pendingGroup) this.openProfileGroup(pendingGroup);
+        },
+        error: () => {
+          this.profileDiscoveryLoading.set(false);
+          this.profileGroupDialogLoading.set(false);
+
+          const pendingGroup = this.pendingProfileGroupOpen;
+          this.pendingProfileGroupOpen = null;
+          if (pendingGroup) {
+            this.profileGroupDialogError.set(
+              'No pudimos comprobar tu acceso a este grupo. Recargá el perfil e intentá de nuevo.',
+            );
+          }
+        },
+      });
+  }
+
+  openProfileGroup(group: ProfileGroupCardItem): void {
+    if (this.profileGroupDialogLoading()) return;
+
+    if (this.profileDiscoveryLoading()) {
+      this.pendingProfileGroupOpen = group;
+      this.profileGroupDialogLoading.set(true);
+      this.profileGroupDialogError.set('');
+      return;
+    }
+
+    const selected = this.profileDiscoveryById().get(group.idExternal);
+
+    if (!selected) {
+      this.profileGroupDialogError.set(
+        'No pudimos comprobar tu acceso a este grupo. Recargá el perfil e intentá de nuevo.',
+      );
+      return;
+    }
+
+    this.profileGroupDialogError.set('');
+
+    if (selected.membershipState === 'MEMBER') {
+      void this.router.navigate(['/groups', selected.idExternal]);
+      return;
+    }
+
+    this.selectedProfileGroup.set(selected);
+  }
+
+  requestProfileGroupAccess(): void {
+    const group = this.selectedProfileGroup();
+
+    if (
+      !group ||
+      group.membershipState !== 'NOT_MEMBER' ||
+      this.requestingProfileGroupId()
+    ) {
+      return;
+    }
+
+    this.requestingProfileGroupId.set(group.idExternal);
+    this.profileGroupActionError.set('');
+
+    this.groupsService.requestMembership(group.idExternal).subscribe({
+      next: () => {
+        this.requestingProfileGroupId.set('');
+
+        const updatedGroup: DiscoveredGroup = {
+          ...group,
+          membershipState: 'JOIN_REQUEST_PENDING',
+        };
+
+        this.profileDiscoveryById.update((current) => {
+          const updated = new Map(current);
+          updated.set(group.idExternal, updatedGroup);
+          return updated;
+        });
+
+        this.selectedProfileGroup.set(updatedGroup);
+      },
+      error: () => {
+        this.requestingProfileGroupId.set('');
+        this.profileGroupActionError.set(
+          'No pudimos enviar la solicitud. Intentá de nuevo.',
+        );
+      },
+    });
+  }
+
+  closeProfileGroupDialog(): void {
+    this.pendingProfileGroupOpen = null;
+    this.profileGroupDialogLoading.set(false);
+    this.selectedProfileGroup.set(null);
+    this.profileGroupDialogError.set('');
+    this.profileGroupActionError.set('');
   }
 
   nextProfileStory(): void {
@@ -1229,12 +1308,23 @@ export class Profile implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.adding.set(false);
           if (this.viewedUser()?.idExternal !== user.idExternal) return;
+
+          const responseMessage = (
+            error.error as { message?: unknown } | null
+          )?.message;
+
+          const hasPendingRequest =
+            typeof responseMessage === 'string' &&
+            responseMessage.includes('pending membership process');
+
           this.groupsError.set(
-            error.status === 409
-              ? 'Este usuario ya pertenece al grupo.'
-              : error.status === 403
-                ? 'No se puede agregar a este usuario al grupo.'
-                : 'No pudimos agregar al usuario. Intentá de nuevo.',
+            error.status === 409 && hasPendingRequest
+              ? 'Este usuario ya tiene una solicitud pendiente para este grupo.'
+              : error.status === 409
+                ? 'Este usuario ya pertenece al grupo.'
+                : error.status === 403
+                  ? 'No se puede invitar a este usuario al grupo.'
+                  : 'No pudimos enviar la invitación. Intentá de nuevo.',
           );
         },
       });

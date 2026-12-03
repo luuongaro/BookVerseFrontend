@@ -4,6 +4,12 @@ export interface UserProfile {
   avatarIndex?: number;
 }
 
+export interface PublicProfileGroup {
+  idExternal: string;
+  name: string;
+  memberCount: number;
+}
+
 export interface UserProfileStory {
   idExternal: string;
   title: string;
