@@ -1,74 +1,112 @@
-<section aria-labelledby="favorite-stories-title">
-  <h2 id="favorite-stories-title">Historias favoritas</h2>
+<section class="favorites-card" aria-labelledby="favorite-title">
+  <div class="favorites-heading">
+    <h2 id="favorite-title">Favoritos</h2>
+
+    @if (favorites().length > 0) {
+      <span class="favorite-position" aria-live="polite">
+        {{ currentIndex() + 1 }} de {{ favorites().length }}
+      </span>
+    }
+  </div>
+
   @if (loading()) {
-    <p class="state" role="status">Cargando favoritas…</p>
+    <p class="state" role="status">Cargando favoritos…</p>
   } @else if (error()) {
     <div class="state error" role="alert">
       <p>{{ error() }}</p>
       <button type="button" (click)="load()">Reintentar</button>
     </div>
-  } @else if (!stories().length) {
-    <p class="state">
-      {{
-        editable
-          ? 'Todavía no agregaste historias a favoritas.'
-          : 'Este usuario todavía no tiene historias favoritas.'
-      }}
-    </p>
-    @if (editable) {
-      <a class="explore-stories-button" routerLink="/stories">
-        Explorar historias
-        <span aria-hidden="true">→</span>
-      </a>
-    }
-  } @else {
-    <div class="favorites-grid">
-      @for (story of stories(); track story.idExternal) {
-        <article class="favorite-card">
-          <a class="favorite-link" [routerLink]="['/stories', story.idExternal]">
-            <span class="story-cover" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-                <path
-                  d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4M6 3h12a2 2 0 0 1 2 2v12M10 7h6m-6 4h6"
-                /></svg
-            ></span>
-            <span class="story-info"
-              ><small>{{ story.accessType === 'PREMIUM' ? 'Premium' : 'Gratuita' }}</small
-              ><strong>{{ story.title }}</strong
-              ><span>Ver historia</span></span
-            >
+  } @else if (currentFavorite(); as favorite) {
+    <div class="favorite-carousel" aria-live="polite">
+      <button
+        type="button"
+        class="carousel-arrow profile-carousel-arrow"
+        aria-label="Ver favorito anterior"
+        [disabled]="favorites().length < 2 || !!removing()"
+        (click)="previous()"
+      >
+        <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <article class="favorite-work">
+        @if (favorite.type === 'BOOK' && favorite.coverUrl) {
+          <img class="favorite-cover" [src]="favorite.coverUrl" [alt]="'Portada de ' + favorite.title" />
+        } @else {
+          <div
+            class="favorite-cover story-favorite-cover"
+            [class.favorite-book-placeholder]="favorite.type === 'BOOK'"
+            [attr.data-color]="currentIndex() % 4"
+          >
+            <span class="story-cover-ornament" aria-hidden="true">✧</span>
+            <span class="story-cover-title">{{ favorite.title }}</span>
+            <span class="story-cover-author">BOOKVERSE</span>
+          </div>
+        }
+
+        <div class="favorite-info">
+          <span class="favorite-type">
+            {{ favorite.type === 'STORY' ? 'Historia' : 'Libro' }}
+          </span>
+
+          <a class="favorite-title" [routerLink]="favorite.route">
+            {{ favorite.title }}
           </a>
+
+          <p class="favorite-author">{{ favorite.author }}</p>
+
           @if (editable) {
             <button
               type="button"
               class="remove-favorite"
-              (click)="remove(story)"
               [disabled]="!!removing()"
-              [attr.aria-label]="'Quitar ' + story.title + ' de favoritas'"
+              [attr.aria-label]="
+                removing() === favorite.idExternal
+                  ? 'Quitando ' + favorite.title + ' de favoritos'
+                  : 'Quitar ' + favorite.title + ' de favoritos'
+              "
+              (click)="removeFavorite(favorite)"
             >
-              {{ removing() === story.idExternal ? 'Quitando…' : 'Quitar de favoritas' }}
+              @if (removing() === favorite.idExternal) {
+                <span aria-hidden="true">…</span>
+              } @else {
+                <svg class="favorite-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                  />
+                </svg>
+              }
             </button>
+          } @else {
+            <span class="favorite-heart" aria-label="Marcado como favorito">
+              <svg class="favorite-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                />
+              </svg>
+            </span>
           }
-        </article>
-      }
-    </div>
-  }
-  @if (actionError()) {
-    <p class="error" role="alert">{{ actionError() }}</p>
-  }
-  @if (!loading() && !error() && totalPages() > 1) {
-    <nav class="pagination" aria-label="Páginas de historias favoritas">
-      <button type="button" (click)="load(page() - 1)" [disabled]="page() === 0 || !!removing()">
-        Anterior
-      </button>
-      <span aria-live="polite">{{ page() + 1 }} de {{ totalPages() }}</span>
+        </div>
+      </article>
+
       <button
         type="button"
-        (click)="load(page() + 1)"
-        [disabled]="page() + 1 >= totalPages() || !!removing()"
+        class="carousel-arrow profile-carousel-arrow"
+        aria-label="Ver siguiente favorito"
+        [disabled]="favorites().length < 2 || !!removing()"
+        (click)="next()"
       >
-        Siguiente
+        <svg class="carousel-arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
       </button>
-    </nav>
+    </div>
+  } @else {
+    <p class="favorites-empty">Todavía no hay favoritos para mostrar.</p>
+  }
+
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
   }
 </section>

@@ -7,6 +7,7 @@ export interface UserProfile {
 export interface UserProfileStory {
   idExternal: string;
   title: string;
+  authorUsername: string;
   description: string;
   accessType: 'FREE' | 'PREMIUM';
 }

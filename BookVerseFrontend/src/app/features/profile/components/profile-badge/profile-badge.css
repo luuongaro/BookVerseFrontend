@@ -1,4 +1,4 @@
-:host { display: block; margin: 48px 0; }
+:host { display: block; margin: 20px 0 32px; }
 .badge-section { padding: 28px 32px; border: 1px solid #e8e2ef; border-radius: 18px; background: #fff; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .section-heading h2 { margin: 0; color: #302b43; font: 400 36px/1.15 'Libre Caslon Display', Georgia, serif; }

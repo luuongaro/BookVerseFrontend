@@ -14,6 +14,7 @@ import {
   UserProfile,
   UserProfileStory,
 } from '../models/user-profile.model';
+import { Book } from '../../books/models/book.model';
 import { PageResponse } from '../../stories/models/page-response';
 import type { BadgeId } from '../components/profile-badge/profile-badge';
 
@@ -134,6 +135,32 @@ export class UserService {
   removeFavoriteStory(storyId: string): Observable<void> {
     return this.http.delete<void>(
       `${API_URL}/users/profiles/me/favorites/${encodeURIComponent(storyId)}`,
+    );
+  }
+
+  getFavoriteBooks(id: string, page = 0): Observable<PageResponse<Book>> {
+    return this.http.get<PageResponse<Book>>(
+      `${API_URL}/users/profiles/${encodeURIComponent(id)}/favorite-books`,
+      { params: { page, size: 12 } },
+    );
+  }
+
+  isFavoriteBook(bookId: string): Observable<{ favorite: boolean }> {
+    return this.http.get<{ favorite: boolean }>(
+      `${API_URL}/users/profiles/me/favorite-books/${encodeURIComponent(bookId)}`,
+    );
+  }
+
+  addFavoriteBook(bookId: string): Observable<void> {
+    return this.http.put<void>(
+      `${API_URL}/users/profiles/me/favorite-books/${encodeURIComponent(bookId)}`,
+      {},
+    );
+  }
+
+  removeFavoriteBook(bookId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${API_URL}/users/profiles/me/favorite-books/${encodeURIComponent(bookId)}`,
     );
   }
 

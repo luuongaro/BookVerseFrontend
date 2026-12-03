@@ -15,16 +15,20 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   EMPTY,
+  Observable,
   Subject,
   Subscription,
   catchError,
   combineLatest,
   expand,
+  from,
   forkJoin,
   map,
+  mergeMap,
   of,
   startWith,
   switchMap,
+  tap,
   toArray,
 } from 'rxjs';
 import { GroupMember } from '../../../groups/models/group-member.model';
@@ -59,6 +63,23 @@ interface CreatorTransferOption {
   lookupFailed: boolean;
 }
 
+interface ProfileStoryCardItem {
+  idExternal: string;
+  title: string;
+}
+
+interface ProfileGroupCardItem {
+  idExternal: string;
+  name: string;
+  memberCount: number | null;
+}
+
+interface ProfileStoryPageResult {
+  number: number;
+  last: boolean;
+  content: ProfileStoryCardItem[];
+}
+
 @Component({
   imports: [UserAvatar, RouterLink, FormsModule, FavoriteStories, SendTip, ProfileBadge, FriendAction],
   selector: 'app-profile',
@@ -84,6 +105,8 @@ export class Profile implements OnInit {
   private appearanceRequest?: Subscription;
   private groupRequest?: Subscription;
   private subscriptionRequest?: Subscription;
+  private profileStoriesRequest?: Subscription;
+  private profileGroupsRequest?: Subscription;
   private savedCoverIndex = 0;
   private savedAvatarIndex: number | null = null;
   readonly viewedUser = signal<UserProfile | null>(null);
@@ -128,6 +151,14 @@ export class Profile implements OnInit {
   readonly ownStories = signal<StoryResponse[]>([]);
   readonly loadingOwnStories = signal(false);
   readonly ownStoriesError = signal('');
+  readonly profileStories = signal<ProfileStoryCardItem[]>([]);
+  readonly profileStoryIndex = signal(0);
+  readonly profileStoriesLoading = signal(false);
+  readonly profileStoriesError = signal('');
+  readonly profileGroups = signal<ProfileGroupCardItem[]>([]);
+  readonly profileGroupIndex = signal(0);
+  readonly profileGroupsLoading = signal(false);
+  readonly profileGroupsError = signal('');
   readonly openCreatorListGroupId = signal<string | null>(null);
   readonly currentSubscription = signal<SubscriptionResponse | null>(null);
   readonly subscriptionLoading = signal(false);
@@ -230,6 +261,8 @@ export class Profile implements OnInit {
           this.appearanceRequest?.unsubscribe();
           this.groupRequest?.unsubscribe();
           this.subscriptionRequest?.unsubscribe();
+          this.profileStoriesRequest?.unsubscribe();
+          this.profileGroupsRequest?.unsubscribe();
           this.viewedUser.set(null);
           this.isPublicView.set(params.has('id'));
           this.loading.set(true);
@@ -240,6 +273,14 @@ export class Profile implements OnInit {
           this.currentSubscription.set(null);
           this.subscriptionLoading.set(false);
           this.subscriptionError.set('');
+          this.profileStories.set([]);
+          this.profileStoryIndex.set(0);
+          this.profileStoriesLoading.set(false);
+          this.profileStoriesError.set('');
+          this.profileGroups.set([]);
+          this.profileGroupIndex.set(0);
+          this.profileGroupsLoading.set(false);
+          this.profileGroupsError.set('');
           this.selectedCoverIndex = this.savedCoverIndex = 0;
           this.selectedAvatarIndex = this.savedAvatarIndex = null;
           this.readingCounts.set({ wantToRead: '…', inProgress: '…', finished: '…' });
@@ -284,7 +325,153 @@ export class Profile implements OnInit {
         this.loading.set(false);
         this.loadActivity();
         this.loadAppearance();
+        this.loadProfileHighlights(user.idExternal);
       });
+  }
+
+  private loadProfileHighlights(userId: string): void {
+    this.profileStoriesLoading.set(true);
+    this.profileStoryIndex.set(0);
+    this.profileStoriesError.set('');
+
+    const fetchStoryPage = (page: number): Observable<ProfileStoryPageResult> => {
+      if (this.isOwnProfile()) {
+        return this.storyService.getByAuthor(userId, page).pipe(
+          map((result): ProfileStoryPageResult => ({
+            number: result.number,
+            last: result.last,
+            content: result.content.map((story) => ({
+              idExternal: story.idExternal,
+              title: story.title,
+            })),
+          })),
+        );
+      }
+
+      return this.users.getProfileStories(userId, page).pipe(
+        map((result): ProfileStoryPageResult => ({
+          number: result.number,
+          last: result.last,
+          content: result.content.map((story) => ({
+            idExternal: story.idExternal,
+            title: story.title,
+          })),
+        })),
+      );
+    };
+
+    this.profileStoriesRequest = fetchStoryPage(0)
+      .pipe(
+        expand((result) =>
+          result.last ? EMPTY : fetchStoryPage(result.number + 1),
+        ),
+        toArray(),
+        map((pages) => pages.flatMap((page) => page.content)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (stories) => {
+          this.profileStories.set(stories);
+          this.profileStoriesLoading.set(false);
+        },
+        error: () => {
+          this.profileStoriesError.set('No pudimos cargar las historias.');
+          this.profileStoriesLoading.set(false);
+        },
+      });
+
+    this.profileGroupsLoading.set(true);
+    this.profileGroupIndex.set(0);
+    this.profileGroupsError.set('');
+
+    this.profileGroupsRequest = this.membersService
+      .getActiveByUser(userId)
+      .pipe(
+        map((memberships) => [
+          ...new Map(
+            memberships
+              .filter((membership) => membership.status === 'ACTIVE')
+              .map((membership) => [membership.groupId, membership]),
+          ).values(),
+        ]),
+        switchMap((memberships) => {
+          const groups: ProfileGroupCardItem[] = memberships.map(
+            (membership) => ({
+              idExternal: membership.groupId,
+              name: membership.groupName,
+              memberCount: null,
+            }),
+          );
+
+          this.profileGroups.set(groups);
+          this.profileGroupsLoading.set(false);
+
+          if (memberships.length === 0) return EMPTY;
+
+          return from(memberships).pipe(
+            mergeMap((membership) =>
+              this.membersService.getActiveByGroup(membership.groupId).pipe(
+                map((members) => ({
+                  idExternal: membership.groupId,
+                  memberCount: members.filter(
+                    (member) => member.status === 'ACTIVE',
+                  ).length,
+                })),
+                catchError(() =>
+                  of({
+                    idExternal: membership.groupId,
+                    memberCount: null,
+                  }),
+                ),
+              ),
+            ),
+            tap(({ idExternal, memberCount }) => {
+              this.profileGroups.update((currentGroups) =>
+                currentGroups.map((group) =>
+                  group.idExternal === idExternal
+                    ? { ...group, memberCount }
+                    : group,
+                ),
+              );
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        error: () => {
+          this.profileGroupsError.set('No pudimos cargar los grupos.');
+          this.profileGroupsLoading.set(false);
+        },
+      });
+  }
+
+  nextProfileStory(): void {
+    const total = this.profileStories().length;
+    if (total < 2) return;
+
+    this.profileStoryIndex.update((index) => (index + 1) % total);
+  }
+
+  previousProfileStory(): void {
+    const total = this.profileStories().length;
+    if (total < 2) return;
+
+    this.profileStoryIndex.update((index) => (index - 1 + total) % total);
+  }
+
+  nextProfileGroup(): void {
+    const total = this.profileGroups().length;
+    if (total < 2) return;
+
+    this.profileGroupIndex.update((index) => (index + 1) % total);
+  }
+
+  previousProfileGroup(): void {
+    const total = this.profileGroups().length;
+    if (total < 2) return;
+
+    this.profileGroupIndex.update((index) => (index - 1 + total) % total);
   }
 
   private loadMySubscription(): void {

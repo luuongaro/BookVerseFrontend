@@ -17,6 +17,41 @@
         <p>{{ book.categories }}</p>
         <div class="prose" [innerHTML]="book.description || 'Sin descripción.'"></div>
         <app-library-save-control [contentId]="book.idExternal" />
+        <button
+          type="button"
+          class="button secondary favorite-button"
+          [attr.aria-pressed]="favorite() === true"
+          [disabled]="favorite() === null || favoriteSaving()"
+          (click)="toggleFavorite()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            [attr.fill]="favorite() ? 'currentColor' : 'none'"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+            />
+          </svg>
+          {{
+            favoriteSaving()
+              ? 'Guardando…'
+              : favorite()
+                ? 'En favoritos'
+                : 'Agregar a favoritos'
+          }}
+        </button>
+
+        @if (favoriteError()) {
+          <p class="favorite-error" role="alert">
+            {{ favoriteError() }}
+            @if (favorite() === null) {
+              <button type="button" (click)="loadFavorite(book.idExternal)">Reintentar</button>
+            }
+          </p>
+        }
         <dl>
           <dt>Editorial</dt>
           <dd>{{ book.publisher || 'Sin información' }}</dd>
