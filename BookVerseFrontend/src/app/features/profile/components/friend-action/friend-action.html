@@ -9,7 +9,15 @@
       </span>
     </span>
   }
-  @else if (friend.state === 'INCOMING') { <span>Solicitud recibida · Revisá Notificaciones</span> }
+  @else if (friend.state === 'INCOMING') {
+    <span class="friend-request-status" role="status">
+      <span class="friend-request-status__icon" aria-hidden="true">!</span>
+      <span class="friend-request-status__copy">
+        <strong>Tenés una solicitud de amistad</strong>
+        <small>Respondela desde Notificaciones</small>
+      </span>
+    </span>
+  }
   @else {
     <span class="friend-status" role="status">
       <span class="friend-status__icon" aria-hidden="true">✓</span>
