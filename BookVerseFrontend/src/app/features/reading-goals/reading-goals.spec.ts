@@ -191,4 +191,15 @@ describe('Reading goals', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Una meta para tus historias');
   });
 
+  it('shows both completions when the same book was read twice in one month', () => {
+    const fixture = TestBed.createComponent(ReadingGoals);
+    fixture.detectChanges();
+    http.match(`${API_URL}/reading-goals`).forEach(req => req.flush([]));
+    fixture.componentInstance.tab.set('recap');
+    fixture.componentInstance.recap.set({year: component.year, month: 1, completedBooks: 2,
+      books: {content: [{idExternal: 'book', title: 'Una novela', authors: []}, {idExternal: 'book', title: 'Una novela', authors: []}], number: 0, totalPages: 1, first: true, last: true}});
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.book-list li').length).toBe(2);
+  });
+
 });
